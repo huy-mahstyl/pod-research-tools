@@ -1,0 +1,275 @@
+{
+  "generated_at": "2026-12-26T05:59:19.478330",
+  "total_trends": 10,
+  "pod_relevant_count": 5,
+  "trends": [
+    {
+      "query": "julian strawther",
+      "traffic": "200+",
+      "traffic_num": 200,
+      "picture": "https://encrypted-tbn3.gstatic.com/images?q=tbn:ANd9GcQAJdGHL5ZcTiHaiYjgDDwGb4U9Dp-brtxda1qX4NDJT-g1udgdjMRhUmz3EKo",
+      "pubdate": "Fri, 25 Dec 2026 21:30:00 -0800",
+      "news_items": [
+        {
+          "title": "Nuggets 126-88 Clippers (Dec 21, 2026) Game Recap",
+          "url": "https://www.espn.com/nba/recap/_/gameId/401910168",
+          "source": "ESPN",
+          "picture": "https://encrypted-tbn3.gstatic.com/images?q=tbn:ANd9GcQAJdGHL5ZcTiHaiYjgDDwGb4U9Dp-brtxda1qX4NDJT-g1udgdjMRhUmz3EKo"
+        },
+        {
+          "title": "Game Recap: Nuggets 126, Clippers 88 (Dec. 21)",
+          "url": "https://www.nba.com/watch/video/game-recap-nuggets-126-clippers-88-dec-21",
+          "source": "NBA.com",
+          "picture": "https://encrypted-tbn1.gstatic.com/images?q=tbn:ANd9GcTrB5UnPUnNUiPyHWn6ny3dpmelKahtiDE9ukmwqici-0UqAcz5FvrwO7TK5D4"
+        },
+        {
+          "title": "In Nuggets’ first game against Aaron Gordon, ex-Clippers steal the show",
+          "url": "https://www.denverpost.com/2026/12/21/nuggets-clippers-stats-rui-hachimura-aaron-gordon-kris-dunn/",
+          "source": "The Denver Post",
+          "picture": "https://encrypted-tbn2.gstatic.com/images?q=tbn:ANd9GcTM2PL3oWlQcAQCY2aQMeyP2vtCzYii-1AKPA4GwNgjfTMur8oAMsZlWuLHGZE"
+        }
+      ],
+      "is_pod": true
+    },
+    {
+      "query": "martin short",
+      "traffic": "200+",
+      "traffic_num": 200,
+      "picture": "https://encrypted-tbn2.gstatic.com/images?q=tbn:ANd9GcS0oqXIKRh4M6vMl_e6tJufYJHJwue_4ZMLrE0O11KVskd870AEqEMCSXgfZAM",
+      "pubdate": "Fri, 25 Dec 2026 21:30:00 -0800",
+      "news_items": [
+        {
+          "title": "The 1 Food Martin Short Refuses to Eat—Even for $10,000",
+          "url": "https://www.allrecipes.com/martin-short-raw-tomatoes-12393119",
+          "source": "Allrecipes",
+          "picture": "https://encrypted-tbn2.gstatic.com/images?q=tbn:ANd9GcS0oqXIKRh4M6vMl_e6tJufYJHJwue_4ZMLrE0O11KVskd870AEqEMCSXgfZAM"
+        }
+      ],
+      "is_pod": false
+    },
+    {
+      "query": "anya taylor-joy",
+      "traffic": "2000+",
+      "traffic_num": 2000,
+      "picture": "https://encrypted-tbn1.gstatic.com/images?q=tbn:ANd9GcRObNU5iNZEKqsip7eZrdJEOeO6zOdkIyKaYaxfaTDfpbUJ5nHoNdd7_Rs1-MM",
+      "pubdate": "Fri, 25 Dec 2026 21:00:00 -0800",
+      "news_items": [
+        {
+          "title": "Anya Taylor-Joy’s 3-Part Thrilling Miniseries Is Perfect From Start to Finish",
+          "url": "https://collider.com/anya-taylor-joy-miniaturist-thrilling-miniseries-perfect-start-to-finish/",
+          "source": "Collider",
+          "picture": "https://encrypted-tbn1.gstatic.com/images?q=tbn:ANd9GcRObNU5iNZEKqsip7eZrdJEOeO6zOdkIyKaYaxfaTDfpbUJ5nHoNdd7_Rs1-MM"
+        },
+        {
+          "title": "Anya Taylor Joy Leads The Miniaturist Historical Thriller",
+          "url": "https://cwibc.co.id/en/miniaturist-historical-thriller",
+          "source": "cwibc.co.id",
+          "picture": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSfJ-v-2U4AJn2hTw0xwIYLtQNMbp6iUxaiQBj8gyJTBybT0yFOjrK3PxxrNEY"
+        },
+        {
+          "title": "Anya Taylor-Joy Leads The Miniaturist Period Drama",
+          "url": "https://peradaban.id/en/anya-taylor-joy-miniaturist-period-drama",
+          "source": "Peradaban.id",
+          "picture": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSfJ-v-2U4AJn2hTw0xwIYLtQNMbp6iUxaiQBj8gyJTBybT0yFOjrK3PxxrNEY"
+        }
+      ],
+      "is_pod": false
+    },
+    {
+      "query": "anderson cooper",
+      "traffic": "200+",
+      "traffic_num": 200,
+      "picture": "https://encrypted-tbn1.gstatic.com/images?q=tbn:ANd9GcTuSMomgvJN28o0DvvfbQ6m3n6yk3OZe2YEXCxAXaBshh_zwZ-ga5ZuHk4P1rU",
+      "pubdate": "Fri, 25 Dec 2026 20:50:00 -0800",
+      "news_items": [
+        {
+          "title": "Andy Cohen and Anderson Cooper: Still Tipsy on New Year’s Eve",
+          "url": "https://www.nytimes.com/2026/12/24/nyregion/andy-cohen-anderson-cooper-new-years-eve.html",
+          "source": "The New York Times",
+          "picture": "https://encrypted-tbn1.gstatic.com/images?q=tbn:ANd9GcTuSMomgvJN28o0DvvfbQ6m3n6yk3OZe2YEXCxAXaBshh_zwZ-ga5ZuHk4P1rU"
+        },
+        {
+          "title": "New Year’s Eve TV guide: how to watch the ball drop at home",
+          "url": "https://www.imdb.com/news/ni66167482/?ref_=nmnw_art_perm",
+          "source": "IMDb",
+          "picture": "https://encrypted-tbn3.gstatic.com/images?q=tbn:ANd9GcRH3lJQe0G6n8i9sVz76Jy_u1ogwf_S5sNQK3hGHMpua3y7brs92tWMnYljw_M"
+        },
+        {
+          "title": "Pack Your Lunch, Because Anderson Cooper & Andy Cohen Are Total Snacks In 10th New Year's Anni Pics",
+          "url": "https://www.cinemablend.com/television/anderson-cooper-andy-cohen-total-snacks-10th-new-years-live-anniversary-pics",
+          "source": "Cinemablend",
+          "picture": "https://encrypted-tbn2.gstatic.com/images?q=tbn:ANd9GcRNKzEdlamil4-JRnelq31LDQtS8JiIQXsDT_nH4gy6n0VyM4aEtiaFg2eUUFA"
+        }
+      ],
+      "is_pod": false
+    },
+    {
+      "query": "warriors game today",
+      "traffic": "200+",
+      "traffic_num": 200,
+      "picture": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRdCWpAfmVIAdO579VwSKE-P2HaGrzNOlNF3AP3CDW8nld7jvyz2AmwT7rQstc",
+      "pubdate": "Fri, 25 Dec 2026 20:50:00 -0800",
+      "news_items": [
+        {
+          "title": "Stephen Curry plays through elbow injury as Warriors lose to Clippers",
+          "url": "https://www.espn.com/nba/story/_/id/50872572/stephen-curry-plays-elbow-injury-warriors-lose",
+          "source": "ESPN",
+          "picture": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRdCWpAfmVIAdO579VwSKE-P2HaGrzNOlNF3AP3CDW8nld7jvyz2AmwT7rQstc"
+        },
+        {
+          "title": "Game Recap: Clippers 114, Warriors 109 (Dec. 23)",
+          "url": "https://www.nba.com/watch/video/game-recap-clippers-114-warriors-109-dec-23",
+          "source": "NBA.com",
+          "picture": "https://encrypted-tbn2.gstatic.com/images?q=tbn:ANd9GcRyOM8nX-gdaLQDKWrhEiIf7ypPtR2cjzo9DMIwu7U_LABA3hQAjDfLmIgf5JU"
+        },
+        {
+          "title": "Western Notes: Curry, Warriors, Flagg, Durant",
+          "url": "https://www.hoopsrumors.com/2026/12/western-notes-curry-warriors-flagg-durant.html",
+          "source": "Hoops Rumors",
+          "picture": "https://encrypted-tbn1.gstatic.com/images?q=tbn:ANd9GcQgD4VneO-UEc3BtVfQIESdtCrcakOZaenBxiLh-Lko1neL8SlQYJfGHj8e6qg"
+        }
+      ],
+      "is_pod": true
+    },
+    {
+      "query": "paddy pimblett",
+      "traffic": "500+",
+      "traffic_num": 500,
+      "picture": "https://encrypted-tbn3.gstatic.com/images?q=tbn:ANd9GcTzzNEbqQvonl0vVUUcDHa4fTksPrSO4GNn9OUUWxqgd1FJgV0F336Gvb17DdY",
+      "pubdate": "Fri, 25 Dec 2026 20:40:00 -0800",
+      "news_items": [
+        {
+          "title": "UFC's Paddy Pimblett Has a New Rival He Hates More Than Ilia Topuria",
+          "url": "https://www.si.com/fannation/mma/news/ufc-s-paddy-pimblett-has-a-new-rival-he-hates-more-than-ilia-topuria",
+          "source": "Sports Illustrated",
+          "picture": "https://encrypted-tbn3.gstatic.com/images?q=tbn:ANd9GcTzzNEbqQvonl0vVUUcDHa4fTksPrSO4GNn9OUUWxqgd1FJgV0F336Gvb17DdY"
+        },
+        {
+          "title": "Arman Tsarukyan calls Paddy Pimblett ‘bigger fight than’ Justin Gaethje",
+          "url": "https://www.mmafighting.com/ufc/525739/arman-tsarukyan-calls-paddy-pimblett-bigger-fight-than-justin-gaethje",
+          "source": "MMA Fighting",
+          "picture": "https://encrypted-tbn1.gstatic.com/images?q=tbn:ANd9GcQObo4v3fPoRwn_HMwZqwcTXxcHisfSenGj6Up_rnnJetHH8o4Kks7oMnBaf2Q"
+        },
+        {
+          "title": "Joe Rogan calls for Paddy Pimblett to fight for UFC title next as he suggests Justin Gaethje retirement",
+          "url": "https://bloodyelbow.com/2026/12/24/joe-rogan-calls-for-paddy-pimblett-to-fight-for-ufc-title-next-as-he-suggests-justin-gaethje-retirement/",
+          "source": "Bloody Elbow",
+          "picture": "https://encrypted-tbn1.gstatic.com/images?q=tbn:ANd9GcSb-PfalxDcAw1g87s0E1hrA0DE0VtrUfIgLMBMbwl1f8oq4JNMQiBBLhIdpos"
+        }
+      ],
+      "is_pod": true
+    },
+    {
+      "query": "stephen amell",
+      "traffic": "500+",
+      "traffic_num": 500,
+      "picture": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcS5kBlhpUzSO9gYfyup71V49M7Y1GaVeWyEH7-LtVZkI7Yr3pCgYTTD7imLcuY",
+      "pubdate": "Fri, 25 Dec 2026 20:40:00 -0800",
+      "news_items": [
+        {
+          "title": "‘Baywatch’ Gets Early Premiere Following Fox NFL Doubleheader",
+          "url": "https://www.yahoo.com/entertainment/tv/articles/baywatch-gets-early-premiere-following-200000452.html",
+          "source": "Yahoo",
+          "picture": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcS5kBlhpUzSO9gYfyup71V49M7Y1GaVeWyEH7-LtVZkI7Yr3pCgYTTD7imLcuY"
+        },
+        {
+          "title": "'Arrow' Star's Reboot of an Iconic '90s Series Officially Arrives in 2 Weeks",
+          "url": "https://collider.com/fox-baywatch-reboot-release-date-january-2027/",
+          "source": "Collider",
+          "picture": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTNaELPTU_IiJjpJ7jiVjJ33w6A2XlZN6PApApQupgLeE5SE4bAXMg4lgCGyY0"
+        },
+        {
+          "title": "Brooks Nader teases rivalry between her character and Stephen Amell’s on Baywatch : ‘Praying on his downfall’",
+          "url": "https://ew.com/baywatch-brooks-nader-teases-rivalry-with-stephen-amell-character-12391436",
+          "source": "Entertainment Weekly",
+          "picture": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQCayMiWG06undeE7XsxX6-_NDiFfyEXAk6N9_KnmEIYgKkUndf6kjTZI7x4CE"
+        }
+      ],
+      "is_pod": true
+    },
+    {
+      "query": "iren",
+      "traffic": "200+",
+      "traffic_num": 200,
+      "picture": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcR-NXqG_9IqmbuApUyYnCpqJPFCRp-GkxgC3_Cwt_jxU-s5KijljR43wqGE6p4",
+      "pubdate": "Fri, 25 Dec 2026 20:40:00 -0800",
+      "news_items": [
+        {
+          "title": "Santa Claus Rally Sends IREN Ltd. (IREN) Stock Soaring",
+          "url": "https://finance.yahoo.com/markets/stocks/articles/santa-claus-rally-sends-iren-114137410.html",
+          "source": "Yahoo Finance",
+          "picture": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcR-NXqG_9IqmbuApUyYnCpqJPFCRp-GkxgC3_Cwt_jxU-s5KijljR43wqGE6p4"
+        },
+        {
+          "title": "Why Is IREN Stock Surging Thursday?",
+          "url": "https://www.benzinga.com/trading-ideas/movers/26/12/64432718/why-is-iren-stock-surging-thursday-2",
+          "source": "Benzinga",
+          "picture": "https://encrypted-tbn3.gstatic.com/images?q=tbn:ANd9GcRkFZDSvF99FTzYbTFBk2N-itWEiiSy-DY_jivkLFYnNvRnBUBQhyvptbHFG6c"
+        },
+        {
+          "title": "The Hours Sell. The Buildings Bill.",
+          "url": "https://www.quantisnow.com/desk/ryan-holt/ryan-the-hours-sell-the-buildings-bill-2026-12-23",
+          "source": "Quantisnow",
+          "picture": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRDwkm2OegyRoKXw9YI71JMoR5u_NK2sPN5ciOYomaiCj_UC4NTsICKmSJLfcw"
+        }
+      ],
+      "is_pod": false
+    },
+    {
+      "query": "jokic",
+      "traffic": "1000+",
+      "traffic_num": 1000,
+      "picture": "https://encrypted-tbn1.gstatic.com/images?q=tbn:ANd9GcS6AIGKsXHcHqXC3-Y93Ivvy6BJUmuwh24-jST1CUM39XjQU2c9bo79_pQxRYQ",
+      "pubdate": "Fri, 25 Dec 2026 20:30:00 -0800",
+      "news_items": [
+        {
+          "title": "\"It’s written all over his face\" – Carmelo Anthony on Nikola Jokic's body language after the Aaron Gordon trade",
+          "url": "https://sports.yahoo.com/nba/articles/written-over-face-carmelo-anthony-001500693.html",
+          "source": "Yahoo Sports",
+          "picture": "https://encrypted-tbn1.gstatic.com/images?q=tbn:ANd9GcS6AIGKsXHcHqXC3-Y93Ivvy6BJUmuwh24-jST1CUM39XjQU2c9bo79_pQxRYQ"
+        },
+        {
+          "title": "Mark Kiszla: Joke’s on Joker if Nuggets call this a title contender",
+          "url": "https://www.denvergazette.com/2026/12/19/nikola-jokic-not-back-in-championship-contention-after-trade-of-aaron-gordon/",
+          "source": "Denver Gazette",
+          "picture": "https://encrypted-tbn1.gstatic.com/images?q=tbn:ANd9GcQNpY__l6CAkqtKyYg4zcyrDexXgrLewPyYMjF65ZVBfZPQ3yoS125SJpR3l_U"
+        },
+        {
+          "title": "Draymond Green Says Nikola Jokic is Holding Nuggets 'Hostage' to Improve Roster After Gordon Trade",
+          "url": "https://bleacherreport.com/articles/25546969-draymond-green-says-nikola-jokic-holding-nuggets-hostage-improve-roster-after-gordon-trade",
+          "source": "Bleacher Report",
+          "picture": "https://encrypted-tbn1.gstatic.com/images?q=tbn:ANd9GcQ6M-ahRuCDOuoHVK5SSNh7qBbrxV4nt65gKz17qVeJDsrtRkvncUgUByAW6E8"
+        }
+      ],
+      "is_pod": true
+    },
+    {
+      "query": "masked singer",
+      "traffic": "1000+",
+      "traffic_num": 1000,
+      "picture": "https://encrypted-tbn2.gstatic.com/images?q=tbn:ANd9GcS302-aKuU7c3jZSsf9KB_LZqNdKCs-rBVEir74emyFPbuSP4nreVTMtlhXiK4",
+      "pubdate": "Fri, 25 Dec 2026 20:30:00 -0800",
+      "news_items": [
+        {
+          "title": "‘The Masked Singer’ Season 15 Exclusive: See 3 New Costumes",
+          "url": "https://parade.com/tv/the-masked-singer-season-15-exclusive-new-costumes-gizmo-gadget-pomeranian-perfume-bottle",
+          "source": "Parade Magazine",
+          "picture": "https://encrypted-tbn2.gstatic.com/images?q=tbn:ANd9GcS302-aKuU7c3jZSsf9KB_LZqNdKCs-rBVEir74emyFPbuSP4nreVTMtlhXiK4"
+        },
+        {
+          "title": "Britney Spears, ‘Mean Girls,’ and Cocktail Shrimp: Here’s What to Know About ‘The Masked Singer’ Season 15",
+          "url": "https://sg.news.yahoo.com/britney-spears-mean-girls-cocktail-160634905.html",
+          "source": "Yahoo News Singapore",
+          "picture": "https://encrypted-tbn3.gstatic.com/images?q=tbn:ANd9GcSL87-6APDZthvnNfy-ge2B9I4ptl3Q4CuJjCpU-j83_nWIjP_5hniDTwo6NyE"
+        },
+        {
+          "title": "The Masked Singer: Baywatch Night and Season 15 news",
+          "url": "https://karlobag.eu/en/entertainment/the-masked-singer-season-15-baywatch-night-new-costumes-and-a-move-from-la-to-ne-s581e/",
+          "source": "KarloBag.eu",
+          "picture": "https://encrypted-tbn2.gstatic.com/images?q=tbn:ANd9GcTnyFEJmssmk4o5SK_mdyyPE5xUwqtPOT5yW6Xt8Bd0hlMYRfA95MayK7HI384"
+        }
+      ],
+      "is_pod": false
+    }
+  ]
+}

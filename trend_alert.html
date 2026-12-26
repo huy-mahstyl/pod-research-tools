@@ -1,0 +1,1356 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🔥 POD Trend Alert v2.0</title>
+    <meta name="description" content="Multi-source social media trend scanner for Print-on-Demand research">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #0a0e17; --bg2: #0f1420; --card: #141b2d;
+            --card-hover: #1a2338; --border: #1e2a42; --border-light: #2a3a5c;
+            --text: #e2e8f0; --muted: #64748b; --dim: #475569;
+            --red: #ef4444; --green: #22c55e; --orange: #f59e0b;
+            --blue: #3b82f6; --purple: #a855f7; --cyan: #06b6d4;
+            --fire-bg: rgba(239,68,68,0.12); --hot-bg: rgba(245,158,11,0.12);
+            --warm-bg: rgba(59,130,246,0.1);
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: 'Inter', -apple-system, sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; }
+
+        header { text-align: center; padding: 2rem 1rem 1.5rem; background: linear-gradient(180deg, #12182a 0%, var(--bg) 100%); border-bottom: 1px solid var(--border); position: relative; overflow: hidden; }
+        header::before { content: ''; position: absolute; top: -50%; left: 50%; transform: translateX(-50%); width: 700px; height: 700px; background: radial-gradient(circle, rgba(239,68,68,0.06) 0%, transparent 70%); pointer-events: none; }
+        h1 { font-size: 2.2rem; font-weight: 900; letter-spacing: -0.03em; background: linear-gradient(135deg, #ef4444 0%, #f59e0b 50%, #22c55e 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+        .subtitle { color: var(--muted); font-size: 0.85rem; margin-top: 0.4rem; font-weight: 500; }
+        .stats-bar { display: flex; justify-content: center; gap: 1.5rem; margin-top: 1rem; flex-wrap: wrap; }
+        .stat { display: flex; align-items: center; gap: 0.4rem; font-size: 0.8rem; font-weight: 600; padding: 0.35rem 0.8rem; border-radius: 20px; background: var(--card); border: 1px solid var(--border); }
+
+        .filters { display: flex; justify-content: center; gap: 0.5rem; margin-top: 1rem; flex-wrap: wrap; }
+        .filter-btn { padding: 0.3rem 0.8rem; font-size: 0.7rem; font-weight: 600; border-radius: 16px; border: 1px solid var(--border); background: transparent; color: var(--muted); cursor: pointer; transition: all 0.2s; font-family: inherit; }
+        .filter-btn:hover, .filter-btn.active { background: var(--blue); color: #fff; border-color: var(--blue); }
+
+        .layout { display: grid; grid-template-columns: 1fr 1fr; gap: 1.2rem; padding: 1.2rem; max-width: 1500px; margin: 0 auto; }
+        @media (max-width: 900px) { .layout { grid-template-columns: 1fr; } }
+
+        .section { background: var(--card); border: 1px solid var(--border); border-radius: 12px; overflow: hidden; }
+        .section-head { display: flex; align-items: center; justify-content: space-between; padding: 1rem 1.2rem; border-bottom: 1px solid var(--border); }
+        .section-title { font-size: 1rem; font-weight: 700; display: flex; align-items: center; gap: 0.5rem; }
+        .section-badge { font-size: 0.65rem; font-weight: 600; padding: 2px 8px; border-radius: 10px; }
+        .section-body { max-height: 78vh; overflow-y: auto; }
+        .section-body::-webkit-scrollbar { width: 5px; }
+        .section-body::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+
+        /* Post card */
+        .post { display: flex; gap: 0.7rem; padding: 0.8rem 1.2rem; border-bottom: 1px solid rgba(30,42,66,0.5); transition: background 0.15s; animation: fadeIn 0.3s ease-out both; }
+        .post:hover { background: var(--card-hover); }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+        .post-thumb { width: 48px; height: 48px; border-radius: 8px; object-fit: cover; flex-shrink: 0; background: var(--bg2); border: 1px solid var(--border); }
+        .post-body { flex: 1; min-width: 0; }
+        .post-top { display: flex; align-items: center; gap: 0.4rem; flex-wrap: wrap; margin-bottom: 0.25rem; }
+        .post-title { font-size: 0.8rem; font-weight: 600; color: var(--text); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+        .post-title a { color: inherit; text-decoration: none; } .post-title a:hover { color: var(--blue); }
+
+        .metrics { display: flex; gap: 0.6rem; margin-top: 0.3rem; flex-wrap: wrap; align-items: center; }
+        .metric { font-size: 0.65rem; color: var(--muted); font-weight: 500; }
+        .metric-val { font-weight: 700; color: var(--text); }
+
+        .badge { font-size: 0.55rem; font-weight: 700; padding: 2px 7px; border-radius: 6px; white-space: nowrap; }
+        .badge-fire { background: var(--red); color: #fff; box-shadow: 0 0 10px rgba(239,68,68,0.3); animation: pulse 2s infinite; }
+        @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.8; } }
+        .badge-hot { background: var(--orange); color: #fff; }
+        .badge-warm { background: rgba(59,130,246,0.2); color: var(--blue); }
+        .badge-cold { background: rgba(100,116,139,0.15); color: var(--dim); }
+        .badge-source { background: rgba(100,116,139,0.15); color: var(--muted); }
+        .badge-sport { background: rgba(34,197,94,0.12); color: var(--green); }
+        .badge-score { background: rgba(168,85,247,0.15); color: var(--purple); font-weight: 800; }
+
+        .post-actions { display: flex; gap: 0.4rem; margin-top: 0.3rem; }
+        .act { font-size: 0.58rem; font-weight: 600; color: var(--dim); text-decoration: none; padding: 2px 6px; border-radius: 4px; border: 1px solid var(--border); transition: all 0.15s; }
+        .act:hover { color: var(--blue); border-color: rgba(59,130,246,0.4); background: rgba(59,130,246,0.08); }
+
+        /* ESPN card */
+        .espn { display: flex; gap: 0.7rem; padding: 0.8rem 1.2rem; border-bottom: 1px solid rgba(30,42,66,0.5); }
+        .espn:hover { background: var(--card-hover); }
+        .espn-img { width: 80px; height: 55px; border-radius: 6px; object-fit: cover; flex-shrink: 0; }
+        .espn-body { flex: 1; }
+        .espn-title { font-size: 0.8rem; font-weight: 600; color: var(--text); margin-bottom: 0.2rem; }
+        .espn-title a { color: inherit; text-decoration: none; } .espn-title a:hover { color: var(--cyan); }
+        .espn-desc { font-size: 0.68rem; color: var(--muted); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+
+        /* Google Trends mini */
+        .trend-chip { display: inline-flex; align-items: center; gap: 0.3rem; padding: 0.3rem 0.7rem; margin: 0.2rem; border-radius: 16px; background: var(--card); border: 1px solid var(--border); font-size: 0.7rem; font-weight: 600; color: var(--text); text-decoration: none; transition: all 0.15s; }
+        .trend-chip:hover { border-color: var(--cyan); color: var(--cyan); }
+        .trend-traffic { font-size: 0.6rem; color: var(--orange); font-weight: 700; }
+
+        .empty { padding: 2rem; text-align: center; color: var(--muted); font-size: 0.85rem; }
+        footer { text-align: center; padding: 1.5rem; color: var(--dim); font-size: 0.7rem; border-top: 1px solid var(--border); }
+        footer a { color: var(--blue); text-decoration: none; }
+    </style>
+    <script>
+    function openSearch(url, evt) {
+        if (evt) evt.preventDefault();
+        var w = window.open('about:blank', '_blank');
+        if (w) { w.location.href = url; } else { window.location.href = url; }
+        return false;
+    }
+    function filterSport(sport) {
+        document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+        event.target.classList.add('active');
+        document.querySelectorAll('.post[data-sport]').forEach(p => {
+            p.style.display = (!sport || p.dataset.sport === sport) ? '' : 'none';
+        });
+    }
+    </script>
+</head>
+<body>
+    <header>
+        <h1>🔥 POD Trend Alert v2.0</h1>
+        <p class="subtitle">Multi-source viral sports scanner — Reddit + ESPN + Google Trends</p>
+        <div class="stats-bar">
+            <div class="stat" style="color:var(--red)">📊 101 items scanned</div>
+            <div class="stat" style="color:var(--orange)">🔥 0 FIRE + 5 HOT</div>
+            <div class="stat" style="color:var(--blue)">🕐 06:08 — 26/12/2026</div>
+        </div>
+        <div class="filters">
+            <button class="filter-btn active" onclick="filterSport('')">All</button>
+            <button class="filter-btn" onclick="filterSport('NBA')">NBA</button>
+            <button class="filter-btn" onclick="filterSport('NFL')">NFL</button>
+            <button class="filter-btn" onclick="filterSport('NHL')">NHL</button>
+
+        </div>
+    </header>
+
+    <div class="layout">
+
+        <div class="section">
+            <div class="section-head">
+                <div class="section-title" style="color:var(--red)">🏆 Top POD Opportunities</div>
+                <span class="section-badge" style="background:var(--fire-bg);color:var(--red)">30 found</span>
+            </div>
+            <div class="section-body">
+
+                <div class="post" data-sport="NFL" style="animation-delay:0.00s">
+                    
+                    <div class="post-body">
+                        <div class="post-top">
+                            <span class="badge badge-hot">🔥 HOT</span>
+                            <span class="badge badge-score">POD 9.8</span>
+                            <span class="badge badge-sport">NFL</span>
+                            <span class="badge badge-source">[Highlight]</span>
+                        </div>
+                        <div class="post-title"><a href="https://reddit.com/r/nfl/comments/1x4y6pg/highlight_panthers_qb_bryce_young_says_on_the/" target="_blank" rel="noopener">[Highlight] Panthers QB Bryce Young says on the ManningCast that dropped passes don’t bother him: “I don't even register them.” However, receivers running the wrong routes due to a lack of focus are what truly get on his nerves: "All right... you know we’re better than that.”</a></div>
+                        <div class="metrics">
+                            <span class="metric">⬆ <span class="metric-val">59</span></span>
+                            <span class="metric">💬 <span class="metric-val">17</span></span>
+                            <span class="metric">📊 <span class="metric-val">98%</span></span>
+                            <span class="metric">🏅 <span class="metric-val">0</span></span>
+                            <span class="badge badge-source">r/nfl</span>
+                        </div>
+                        <div class="post-actions">
+                            <a class="act" href="https://www.google.com/search?q=%5BHighlight%5D+Panthers+QB+Bryce+Young+says+on+the+ManningCast+that+dropped+passes++t+shirt&amp;tbm=isch" onclick="return openSearch(this.href, event)">👕 POD</a>
+                            <a class="act" href="https://www.google.com/search?q=%5BHighlight%5D+Panthers+QB+Bryce+Young+says+on+the+ManningCast+that+dropped+passes+&amp;tbm=isch" onclick="return openSearch(this.href, event)">🖼 Images</a>
+                            <a class="act" href="https://reddit.com/r/nfl/comments/1x4y6pg/highlight_panthers_qb_bryce_young_says_on_the/" target="_blank" rel="noopener">📱 Reddit</a>
+                        </div>
+                    </div>
+                </div>
+                <div class="post" data-sport="NBA" style="animation-delay:0.03s">
+                    
+                    <div class="post-body">
+                        <div class="post-top">
+                            <span class="badge badge-hot">🔥 HOT</span>
+                            <span class="badge badge-score">POD 8.8</span>
+                            <span class="badge badge-sport">NBA</span>
+                            
+                        </div>
+                        <div class="post-title"><a href="https://reddit.com/r/nba/comments/1vs2fbm/jeannie_buss_used_jim_busss_incompetence_to_fully/" target="_blank" rel="noopener">Jeannie Buss used Jim Buss's incompetence to fully take over the Lakers. She used Jesse, Joey, and Janie as allies to do so. She then told Jesse that he and Joey shouldn't have been born and fired all 3 of her allied siblings. Now she herself is being forced out.</a></div>
+                        <div class="metrics">
+                            <span class="metric">⬆ <span class="metric-val">1.6K</span></span>
+                            <span class="metric">💬 <span class="metric-val">417</span></span>
+                            <span class="metric">📊 <span class="metric-val">92%</span></span>
+                            <span class="metric">🏅 <span class="metric-val">0</span></span>
+                            <span class="badge badge-source">r/nba</span>
+                        </div>
+                        <div class="post-actions">
+                            <a class="act" href="https://www.google.com/search?q=Jeannie+Buss+used+Jim+Buss%27s+incompetence+to+fully+take+over+the+Lakers.+She+use+t+shirt&amp;tbm=isch" onclick="return openSearch(this.href, event)">👕 POD</a>
+                            <a class="act" href="https://www.google.com/search?q=Jeannie+Buss+used+Jim+Buss%27s+incompetence+to+fully+take+over+the+Lakers.+She+use&amp;tbm=isch" onclick="return openSearch(this.href, event)">🖼 Images</a>
+                            <a class="act" href="https://reddit.com/r/nba/comments/1vs2fbm/jeannie_buss_used_jim_busss_incompetence_to_fully/" target="_blank" rel="noopener">📱 Reddit</a>
+                        </div>
+                    </div>
+                </div>
+                <div class="post" data-sport="NBA" style="animation-delay:0.06s">
+                    <img class="post-thumb" src="https://preview.redd.it/vq266ts9zyjh1.jpeg?width=140&height=140&crop=1:1,smart&auto=webp&s=ec3d187e5d714b2f20d480a26090909bafe402a3" loading="lazy" onerror="this.style.display='none'">
+                    <div class="post-body">
+                        <div class="post-top">
+                            <span class="badge badge-hot">🔥 HOT</span>
+                            <span class="badge badge-score">POD 8.7</span>
+                            <span class="badge badge-sport">NBA</span>
+                            <span class="badge badge-source">[Discussion]</span>
+                        </div>
+                        <div class="post-title"><a href="https://reddit.com/r/Nbamemes/comments/1vqyo4u/poor_kd/" target="_blank" rel="noopener">Poor KD</a></div>
+                        <div class="metrics">
+                            <span class="metric">⬆ <span class="metric-val">1.8K</span></span>
+                            <span class="metric">💬 <span class="metric-val">199</span></span>
+                            <span class="metric">📊 <span class="metric-val">95%</span></span>
+                            <span class="metric">🏅 <span class="metric-val">0</span></span>
+                            <span class="badge badge-source">r/nbamemes</span>
+                        </div>
+                        <div class="post-actions">
+                            <a class="act" href="https://www.google.com/search?q=Poor+KD+t+shirt&amp;tbm=isch" onclick="return openSearch(this.href, event)">👕 POD</a>
+                            <a class="act" href="https://www.google.com/search?q=Poor+KD&amp;tbm=isch" onclick="return openSearch(this.href, event)">🖼 Images</a>
+                            <a class="act" href="https://reddit.com/r/Nbamemes/comments/1vqyo4u/poor_kd/" target="_blank" rel="noopener">📱 Reddit</a>
+                        </div>
+                    </div>
+                </div>
+                <div class="post" data-sport="NFL" style="animation-delay:0.09s">
+                    <img class="post-thumb" src="https://preview.redd.it/8ugtzue46yjh1.jpeg?width=140&height=106&auto=webp&s=eb1aba69e1775cd593c05ba7d6b65fc5f5fa9fb2" loading="lazy" onerror="this.style.display='none'">
+                    <div class="post-body">
+                        <div class="post-top">
+                            <span class="badge badge-hot">🔥 HOT</span>
+                            <span class="badge badge-score">POD 8.5</span>
+                            <span class="badge badge-sport">NFL</span>
+                            <span class="badge badge-source">[🏈Player Meme]</span>
+                        </div>
+                        <div class="post-title"><a href="https://reddit.com/r/nflmemes/comments/1vqu9lq/kyler_murray_510_has_grown_to_710_out_of_respect/" target="_blank" rel="noopener">Kyler Murray (5'10") has grown to 7'10" out of respect for Jayden Daniels.</a></div>
+                        <div class="metrics">
+                            <span class="metric">⬆ <span class="metric-val">171</span></span>
+                            <span class="metric">💬 <span class="metric-val">16</span></span>
+                            <span class="metric">📊 <span class="metric-val">79%</span></span>
+                            <span class="metric">🏅 <span class="metric-val">0</span></span>
+                            <span class="badge badge-source">r/nflmemes</span>
+                        </div>
+                        <div class="post-actions">
+                            <a class="act" href="https://www.google.com/search?q=Kyler+Murray+%285%2710%22%29+has+grown+to+7%2710%22+out+of+respect+for+Jayden+Daniels.+t+shirt&amp;tbm=isch" onclick="return openSearch(this.href, event)">👕 POD</a>
+                            <a class="act" href="https://www.google.com/search?q=Kyler+Murray+%285%2710%22%29+has+grown+to+7%2710%22+out+of+respect+for+Jayden+Daniels.&amp;tbm=isch" onclick="return openSearch(this.href, event)">🖼 Images</a>
+                            <a class="act" href="https://reddit.com/r/nflmemes/comments/1vqu9lq/kyler_murray_510_has_grown_to_710_out_of_respect/" target="_blank" rel="noopener">📱 Reddit</a>
+                        </div>
+                    </div>
+                </div>
+                <div class="post" data-sport="NBA" style="animation-delay:0.12s">
+                    
+                    <div class="post-body">
+                        <div class="post-top">
+                            <span class="badge badge-hot">🔥 HOT</span>
+                            <span class="badge badge-score">POD 8.2</span>
+                            <span class="badge badge-sport">NBA</span>
+                            
+                        </div>
+                        <div class="post-title"><a href="https://reddit.com/r/nba/comments/1vs0gag/charaniastatement_from_jim_johnny_janie_joey_and/" target="_blank" rel="noopener">[Charania]Statement from Jim, Johnny, Janie, Joey and Jesse Buss after attorney of Jeanie Buss made clear she will battle her family members on selling their remaining 17.8% Lakers ownership stake: </a></div>
+                        <div class="metrics">
+                            <span class="metric">⬆ <span class="metric-val">1.3K</span></span>
+                            <span class="metric">💬 <span class="metric-val">410</span></span>
+                            <span class="metric">📊 <span class="metric-val">94%</span></span>
+                            <span class="metric">🏅 <span class="metric-val">0</span></span>
+                            <span class="badge badge-source">r/nba</span>
+                        </div>
+                        <div class="post-actions">
+                            <a class="act" href="https://www.google.com/search?q=%5BCharania%5DStatement+from+Jim%2C+Johnny%2C+Janie%2C+Joey+and+Jesse+Buss+after+attorney++t+shirt&amp;tbm=isch" onclick="return openSearch(this.href, event)">👕 POD</a>
+                            <a class="act" href="https://www.google.com/search?q=%5BCharania%5DStatement+from+Jim%2C+Johnny%2C+Janie%2C+Joey+and+Jesse+Buss+after+attorney+&amp;tbm=isch" onclick="return openSearch(this.href, event)">🖼 Images</a>
+                            <a class="act" href="https://reddit.com/r/nba/comments/1vs0gag/charaniastatement_from_jim_johnny_janie_joey_and/" target="_blank" rel="noopener">📱 Reddit</a>
+                        </div>
+                    </div>
+                </div>
+                <div class="post" data-sport="NBA" style="animation-delay:0.15s">
+                    <img class="post-thumb" src="https://external-preview.redd.it/vlF66Ih-gKYwNZvLZKJ3W1RoY-MrY1mUXtBhApvsXzI.jpeg?width=140&height=79&auto=webp&s=1bdbdb72df998abd5ab5f8fe3d3471cd77f5fbbf" loading="lazy" onerror="this.style.display='none'">
+                    <div class="post-body">
+                        <div class="post-top">
+                            <span class="badge badge-warm">⚡ WARM</span>
+                            <span class="badge badge-score">POD 7.8</span>
+                            <span class="badge badge-sport">NBA</span>
+                            
+                        </div>
+                        <div class="post-title"><a href="https://reddit.com/r/nba/comments/1vrxml2/charania_that_letter_included_my_name_in_it_which/" target="_blank" rel="noopener">[Charania] “That letter included my name in it, which I do find interesting. I do have to make it clear, I fully stand by my reporting. What I reported was that there was a majority vote"</a></div>
+                        <div class="metrics">
+                            <span class="metric">⬆ <span class="metric-val">2.2K</span></span>
+                            <span class="metric">💬 <span class="metric-val">342</span></span>
+                            <span class="metric">📊 <span class="metric-val">92%</span></span>
+                            <span class="metric">🏅 <span class="metric-val">0</span></span>
+                            <span class="badge badge-source">r/nba</span>
+                        </div>
+                        <div class="post-actions">
+                            <a class="act" href="https://www.google.com/search?q=%5BCharania%5D+%E2%80%9CThat+letter+included+my+name+in+it%2C+which+I+do+find+interesting.+I+d+t+shirt&amp;tbm=isch" onclick="return openSearch(this.href, event)">👕 POD</a>
+                            <a class="act" href="https://www.google.com/search?q=%5BCharania%5D+%E2%80%9CThat+letter+included+my+name+in+it%2C+which+I+do+find+interesting.+I+d&amp;tbm=isch" onclick="return openSearch(this.href, event)">🖼 Images</a>
+                            <a class="act" href="https://reddit.com/r/nba/comments/1vrxml2/charania_that_letter_included_my_name_in_it_which/" target="_blank" rel="noopener">📱 Reddit</a>
+                        </div>
+                    </div>
+                </div>
+                <div class="post" data-sport="NFL" style="animation-delay:0.18s">
+                    
+                    <div class="post-body">
+                        <div class="post-top">
+                            <span class="badge badge-warm">⚡ WARM</span>
+                            <span class="badge badge-score">POD 7.7</span>
+                            <span class="badge badge-sport">NFL</span>
+                            <span class="badge badge-source">[Highlight]</span>
+                        </div>
+                        <div class="post-title"><a href="https://reddit.com/r/nfl/comments/1x513ym/highlight_josh_allen_doing_an_interview_in/" target="_blank" rel="noopener">[Highlight] Josh Allen doing an interview in Spanish and then realizing there’s a fight behind him</a></div>
+                        <div class="metrics">
+                            <span class="metric">⬆ <span class="metric-val">1.1K</span></span>
+                            <span class="metric">💬 <span class="metric-val">101</span></span>
+                            <span class="metric">📊 <span class="metric-val">98%</span></span>
+                            <span class="metric">🏅 <span class="metric-val">0</span></span>
+                            <span class="badge badge-source">r/nfl</span>
+                        </div>
+                        <div class="post-actions">
+                            <a class="act" href="https://www.google.com/search?q=%5BHighlight%5D+Josh+Allen+doing+an+interview+in+Spanish+and+then+realizing+there%E2%80%99s++t+shirt&amp;tbm=isch" onclick="return openSearch(this.href, event)">👕 POD</a>
+                            <a class="act" href="https://www.google.com/search?q=%5BHighlight%5D+Josh+Allen+doing+an+interview+in+Spanish+and+then+realizing+there%E2%80%99s+&amp;tbm=isch" onclick="return openSearch(this.href, event)">🖼 Images</a>
+                            <a class="act" href="https://reddit.com/r/nfl/comments/1x513ym/highlight_josh_allen_doing_an_interview_in/" target="_blank" rel="noopener">📱 Reddit</a>
+                        </div>
+                    </div>
+                </div>
+                <div class="post" data-sport="NBA" style="animation-delay:0.21s">
+                    <img class="post-thumb" src="https://preview.redd.it/6a9kp5sovyjh1.png?width=140&height=105&auto=webp&s=679e177b81822917a4de13f106e75e3ecc9ae320" loading="lazy" onerror="this.style.display='none'">
+                    <div class="post-body">
+                        <div class="post-top">
+                            <span class="badge badge-warm">⚡ WARM</span>
+                            <span class="badge badge-score">POD 7.1</span>
+                            <span class="badge badge-sport">NBA</span>
+                            <span class="badge badge-source">[Image]</span>
+                        </div>
+                        <div class="post-title"><a href="https://reddit.com/r/Nbamemes/comments/1vqycon/the_federal_gambling_arrests_and_indictments_of/" target="_blank" rel="noopener">"The federal gambling arrests and indictments of our players and coaches may look bad, but it's only made our relationship with DraftKings stronger," NBA commissioner Adam Silver said. "Play DraftKings today. The crown is yours!"</a></div>
+                        <div class="metrics">
+                            <span class="metric">⬆ <span class="metric-val">246</span></span>
+                            <span class="metric">💬 <span class="metric-val">9</span></span>
+                            <span class="metric">📊 <span class="metric-val">98%</span></span>
+                            <span class="metric">🏅 <span class="metric-val">0</span></span>
+                            <span class="badge badge-source">r/nbamemes</span>
+                        </div>
+                        <div class="post-actions">
+                            <a class="act" href="https://www.google.com/search?q=%22The+federal+gambling+arrests+and+indictments+of+our+players+and+coaches+may+loo+t+shirt&amp;tbm=isch" onclick="return openSearch(this.href, event)">👕 POD</a>
+                            <a class="act" href="https://www.google.com/search?q=%22The+federal+gambling+arrests+and+indictments+of+our+players+and+coaches+may+loo&amp;tbm=isch" onclick="return openSearch(this.href, event)">🖼 Images</a>
+                            <a class="act" href="https://reddit.com/r/Nbamemes/comments/1vqycon/the_federal_gambling_arrests_and_indictments_of/" target="_blank" rel="noopener">📱 Reddit</a>
+                        </div>
+                    </div>
+                </div>
+                <div class="post" data-sport="NFL" style="animation-delay:0.24s">
+                    <img class="post-thumb" src="https://preview.redd.it/t3k3ixnmoxjh1.gif?frame=1&width=140&height=101&auto=webp&s=7d4de64697522ad282546b407b28fa51affb8603" loading="lazy" onerror="this.style.display='none'">
+                    <div class="post-body">
+                        <div class="post-top">
+                            <span class="badge badge-warm">⚡ WARM</span>
+                            <span class="badge badge-score">POD 6.8</span>
+                            <span class="badge badge-sport">NFL</span>
+                            <span class="badge badge-source">[🏈Player Meme]</span>
+                        </div>
+                        <div class="post-title"><a href="https://reddit.com/r/nflmemes/comments/1vqrrl0/jayden_daniels_5_memes/" target="_blank" rel="noopener">Jayden Daniels #5 memes</a></div>
+                        <div class="metrics">
+                            <span class="metric">⬆ <span class="metric-val">745</span></span>
+                            <span class="metric">💬 <span class="metric-val">81</span></span>
+                            <span class="metric">📊 <span class="metric-val">91%</span></span>
+                            <span class="metric">🏅 <span class="metric-val">0</span></span>
+                            <span class="badge badge-source">r/nflmemes</span>
+                        </div>
+                        <div class="post-actions">
+                            <a class="act" href="https://www.google.com/search?q=Jayden+Daniels+%235+memes+t+shirt&amp;tbm=isch" onclick="return openSearch(this.href, event)">👕 POD</a>
+                            <a class="act" href="https://www.google.com/search?q=Jayden+Daniels+%235+memes&amp;tbm=isch" onclick="return openSearch(this.href, event)">🖼 Images</a>
+                            <a class="act" href="https://reddit.com/r/nflmemes/comments/1vqrrl0/jayden_daniels_5_memes/" target="_blank" rel="noopener">📱 Reddit</a>
+                        </div>
+                    </div>
+                </div>
+                <div class="post" data-sport="NFL" style="animation-delay:0.27s">
+                    
+                    <div class="post-body">
+                        <div class="post-top">
+                            <span class="badge badge-warm">⚡ WARM</span>
+                            <span class="badge badge-score">POD 6.2</span>
+                            <span class="badge badge-sport">NFL</span>
+                            <span class="badge badge-source">[Highlight]</span>
+                        </div>
+                        <div class="post-title"><a href="https://reddit.com/r/nfl/comments/1x4z6vh/highlight_jerry_jones_tells_the_story_of_a/" target="_blank" rel="noopener">[Highlight] Jerry Jones tells the story of a Packers enthusiast who 25 years ago pressed her bare ass against his car and left a print that he can still see today</a></div>
+                        <div class="metrics">
+                            <span class="metric">⬆ <span class="metric-val">332</span></span>
+                            <span class="metric">💬 <span class="metric-val">101</span></span>
+                            <span class="metric">📊 <span class="metric-val">95%</span></span>
+                            <span class="metric">🏅 <span class="metric-val">0</span></span>
+                            <span class="badge badge-source">r/nfl</span>
+                        </div>
+                        <div class="post-actions">
+                            <a class="act" href="https://www.google.com/search?q=%5BHighlight%5D+Jerry+Jones+tells+the+story+of+a+Packers+enthusiast+who+25+years+ago+t+shirt&amp;tbm=isch" onclick="return openSearch(this.href, event)">👕 POD</a>
+                            <a class="act" href="https://www.google.com/search?q=%5BHighlight%5D+Jerry+Jones+tells+the+story+of+a+Packers+enthusiast+who+25+years+ago&amp;tbm=isch" onclick="return openSearch(this.href, event)">🖼 Images</a>
+                            <a class="act" href="https://reddit.com/r/nfl/comments/1x4z6vh/highlight_jerry_jones_tells_the_story_of_a/" target="_blank" rel="noopener">📱 Reddit</a>
+                        </div>
+                    </div>
+                </div>
+                <div class="post" data-sport="NBA" style="animation-delay:0.30s">
+                    <img class="post-thumb" src="https://external-preview.redd.it/8TtGtuH-VNYUk1IWrqs8vLDDEf5JDZd-3SZs6zixL_w.jpeg?width=140&height=105&auto=webp&s=61bb045f75fce6f6d878809b627dcdcf6fc05565" loading="lazy" onerror="this.style.display='none'">
+                    <div class="post-body">
+                        <div class="post-top">
+                            <span class="badge badge-warm">⚡ WARM</span>
+                            <span class="badge badge-score">POD 6.1</span>
+                            <span class="badge badge-sport">NBA</span>
+                            <span class="badge badge-source">[Highlight]</span>
+                        </div>
+                        <div class="post-title"><a href="https://reddit.com/r/nba/comments/1vs08d4/highlight_3_years_ago_jayson_tatum_sets_game_7/" target="_blank" rel="noopener">[HIGHLIGHT] 3 years ago Jayson Tatum sets game 7 scoring record by putting up 51 to eliminate the Philadelphia 76ers</a></div>
+                        <div class="metrics">
+                            <span class="metric">⬆ <span class="metric-val">156</span></span>
+                            <span class="metric">💬 <span class="metric-val">124</span></span>
+                            <span class="metric">📊 <span class="metric-val">81%</span></span>
+                            <span class="metric">🏅 <span class="metric-val">0</span></span>
+                            <span class="badge badge-source">r/nba</span>
+                        </div>
+                        <div class="post-actions">
+                            <a class="act" href="https://www.google.com/search?q=%5BHIGHLIGHT%5D+3+years+ago+Jayson+Tatum+sets+game+7+scoring+record+by+putting+up+51+t+shirt&amp;tbm=isch" onclick="return openSearch(this.href, event)">👕 POD</a>
+                            <a class="act" href="https://www.google.com/search?q=%5BHIGHLIGHT%5D+3+years+ago+Jayson+Tatum+sets+game+7+scoring+record+by+putting+up+51&amp;tbm=isch" onclick="return openSearch(this.href, event)">🖼 Images</a>
+                            <a class="act" href="https://reddit.com/r/nba/comments/1vs08d4/highlight_3_years_ago_jayson_tatum_sets_game_7/" target="_blank" rel="noopener">📱 Reddit</a>
+                        </div>
+                    </div>
+                </div>
+                <div class="post" data-sport="NHL" style="animation-delay:0.33s">
+                    
+                    <div class="post-body">
+                        <div class="post-top">
+                            <span class="badge badge-warm">⚡ WARM</span>
+                            <span class="badge badge-score">POD 6.1</span>
+                            <span class="badge badge-sport">NHL</span>
+                            <span class="badge badge-source">[Discussion]</span>
+                        </div>
+                        <div class="post-title"><a href="https://reddit.com/r/nhl/comments/1vo5qui/i_am_switching_from_khl_to_nhl_and_what_have_i/" target="_blank" rel="noopener">I am switching from KHL to NHL and what have I noticed so far</a></div>
+                        <div class="metrics">
+                            <span class="metric">⬆ <span class="metric-val">461</span></span>
+                            <span class="metric">💬 <span class="metric-val">219</span></span>
+                            <span class="metric">📊 <span class="metric-val">87%</span></span>
+                            <span class="metric">🏅 <span class="metric-val">0</span></span>
+                            <span class="badge badge-source">r/nhl</span>
+                        </div>
+                        <div class="post-actions">
+                            <a class="act" href="https://www.google.com/search?q=I+am+switching+from+KHL+to+NHL+and+what+have+I+noticed+so+far+t+shirt&amp;tbm=isch" onclick="return openSearch(this.href, event)">👕 POD</a>
+                            <a class="act" href="https://www.google.com/search?q=I+am+switching+from+KHL+to+NHL+and+what+have+I+noticed+so+far&amp;tbm=isch" onclick="return openSearch(this.href, event)">🖼 Images</a>
+                            <a class="act" href="https://reddit.com/r/nhl/comments/1vo5qui/i_am_switching_from_khl_to_nhl_and_what_have_i/" target="_blank" rel="noopener">📱 Reddit</a>
+                        </div>
+                    </div>
+                </div>
+                <div class="post" data-sport="NHL" style="animation-delay:0.36s">
+                    <img class="post-thumb" src="https://preview.redd.it/mcppkpwtj2jh1.jpg?width=140&height=140&crop=1:1,smart&auto=webp&s=3059e8914ae91cfee9388450179eb9ddf002ea52" loading="lazy" onerror="this.style.display='none'">
+                    <div class="post-body">
+                        <div class="post-top">
+                            <span class="badge badge-warm">⚡ WARM</span>
+                            <span class="badge badge-score">POD 5.8</span>
+                            <span class="badge badge-sport">NHL</span>
+                            
+                        </div>
+                        <div class="post-title"><a href="https://reddit.com/r/nhl/comments/1vn0h25/points_by_statesprovince/" target="_blank" rel="noopener">Points by states/province</a></div>
+                        <div class="metrics">
+                            <span class="metric">⬆ <span class="metric-val">1.0K</span></span>
+                            <span class="metric">💬 <span class="metric-val">368</span></span>
+                            <span class="metric">📊 <span class="metric-val">95%</span></span>
+                            <span class="metric">🏅 <span class="metric-val">0</span></span>
+                            <span class="badge badge-source">r/nhl</span>
+                        </div>
+                        <div class="post-actions">
+                            <a class="act" href="https://www.google.com/search?q=Points+by+states%2Fprovince+t+shirt&amp;tbm=isch" onclick="return openSearch(this.href, event)">👕 POD</a>
+                            <a class="act" href="https://www.google.com/search?q=Points+by+states%2Fprovince&amp;tbm=isch" onclick="return openSearch(this.href, event)">🖼 Images</a>
+                            <a class="act" href="https://reddit.com/r/nhl/comments/1vn0h25/points_by_statesprovince/" target="_blank" rel="noopener">📱 Reddit</a>
+                        </div>
+                    </div>
+                </div>
+                <div class="post" data-sport="NHL" style="animation-delay:0.39s">
+                    <img class="post-thumb" src="https://preview.redd.it/w12sqduj8djh1.jpeg?width=140&height=140&crop=1:1,smart&auto=webp&s=2edc9500710841f1525c3d2152109f7c961e55b0" loading="lazy" onerror="this.style.display='none'">
+                    <div class="post-body">
+                        <div class="post-top">
+                            <span class="badge badge-warm">⚡ WARM</span>
+                            <span class="badge badge-score">POD 5.7</span>
+                            <span class="badge badge-sport">NHL</span>
+                            <span class="badge badge-source">[Discussion]</span>
+                        </div>
+                        <div class="post-title"><a href="https://reddit.com/r/nhl/comments/1vodcf1/juraj_slafkovsky_yesterday_on_habs_players/" target="_blank" rel="noopener">Juraj Slafkovsky yesterday on Habs players signing team-friendly deals in order to win: “It’s not really about the money for anyone there (in Montreal). We all have the same goal on that team…We’d rather just focus on collecting those (Stanley Cup) rings.”</a></div>
+                        <div class="metrics">
+                            <span class="metric">⬆ <span class="metric-val">616</span></span>
+                            <span class="metric">💬 <span class="metric-val">147</span></span>
+                            <span class="metric">📊 <span class="metric-val">97%</span></span>
+                            <span class="metric">🏅 <span class="metric-val">0</span></span>
+                            <span class="badge badge-source">r/nhl</span>
+                        </div>
+                        <div class="post-actions">
+                            <a class="act" href="https://www.google.com/search?q=Juraj+Slafkovsky+yesterday+on+Habs+players+signing+team-friendly+deals+in+order++t+shirt&amp;tbm=isch" onclick="return openSearch(this.href, event)">👕 POD</a>
+                            <a class="act" href="https://www.google.com/search?q=Juraj+Slafkovsky+yesterday+on+Habs+players+signing+team-friendly+deals+in+order+&amp;tbm=isch" onclick="return openSearch(this.href, event)">🖼 Images</a>
+                            <a class="act" href="https://reddit.com/r/nhl/comments/1vodcf1/juraj_slafkovsky_yesterday_on_habs_players/" target="_blank" rel="noopener">📱 Reddit</a>
+                        </div>
+                    </div>
+                </div>
+                <div class="post" data-sport="NBA" style="animation-delay:0.42s">
+                    <img class="post-thumb" src="https://preview.redd.it/eue4cyt0hkjh1.png?width=140&height=103&auto=webp&s=9cf8077a4fc4383ade471b07656202441888d31f" loading="lazy" onerror="this.style.display='none'">
+                    <div class="post-body">
+                        <div class="post-top">
+                            <span class="badge badge-warm">⚡ WARM</span>
+                            <span class="badge badge-score">POD 5.5</span>
+                            <span class="badge badge-sport">NBA</span>
+                            <span class="badge badge-source">[Image]</span>
+                        </div>
+                        <div class="post-title"><a href="https://reddit.com/r/Nbamemes/comments/1vp7ldp/i_dont_want_to_feed_the_conspiracies_and_stuff/" target="_blank" rel="noopener">"I don't want to feed the conspiracies and stuff, but it's an interesting question," Curry pondered aloud. "I mean, if you start questioning this stuff, they'll come get you, ya know?"</a></div>
+                        <div class="metrics">
+                            <span class="metric">⬆ <span class="metric-val">207</span></span>
+                            <span class="metric">💬 <span class="metric-val">11</span></span>
+                            <span class="metric">📊 <span class="metric-val">99%</span></span>
+                            <span class="metric">🏅 <span class="metric-val">0</span></span>
+                            <span class="badge badge-source">r/nbamemes</span>
+                        </div>
+                        <div class="post-actions">
+                            <a class="act" href="https://www.google.com/search?q=%22I+don%27t+want+to+feed+the+conspiracies+and+stuff%2C+but+it%27s+an+interesting+questi+t+shirt&amp;tbm=isch" onclick="return openSearch(this.href, event)">👕 POD</a>
+                            <a class="act" href="https://www.google.com/search?q=%22I+don%27t+want+to+feed+the+conspiracies+and+stuff%2C+but+it%27s+an+interesting+questi&amp;tbm=isch" onclick="return openSearch(this.href, event)">🖼 Images</a>
+                            <a class="act" href="https://reddit.com/r/Nbamemes/comments/1vp7ldp/i_dont_want_to_feed_the_conspiracies_and_stuff/" target="_blank" rel="noopener">📱 Reddit</a>
+                        </div>
+                    </div>
+                </div>
+                <div class="post" data-sport="NFL" style="animation-delay:0.45s">
+                    <img class="post-thumb" src="https://preview.redd.it/pn6h8wvexzjh1.jpeg?width=140&height=140&crop=1:1,smart&auto=webp&s=6eba75365c5035e0e79c277f319224abe5eec3c3" loading="lazy" onerror="this.style.display='none'">
+                    <div class="post-body">
+                        <div class="post-top">
+                            <span class="badge badge-warm">⚡ WARM</span>
+                            <span class="badge badge-score">POD 5.4</span>
+                            <span class="badge badge-sport">NFL</span>
+                            <span class="badge badge-source">[🏈 NFL Meme]</span>
+                        </div>
+                        <div class="post-title"><a href="https://reddit.com/r/nflmemes/comments/1vr42v9/the_onion_has_no_chill_lol/" target="_blank" rel="noopener">The onion has no chill lol</a></div>
+                        <div class="metrics">
+                            <span class="metric">⬆ <span class="metric-val">360</span></span>
+                            <span class="metric">💬 <span class="metric-val">22</span></span>
+                            <span class="metric">📊 <span class="metric-val">96%</span></span>
+                            <span class="metric">🏅 <span class="metric-val">0</span></span>
+                            <span class="badge badge-source">r/nflmemes</span>
+                        </div>
+                        <div class="post-actions">
+                            <a class="act" href="https://www.google.com/search?q=The+onion+has+no+chill+lol+t+shirt&amp;tbm=isch" onclick="return openSearch(this.href, event)">👕 POD</a>
+                            <a class="act" href="https://www.google.com/search?q=The+onion+has+no+chill+lol&amp;tbm=isch" onclick="return openSearch(this.href, event)">🖼 Images</a>
+                            <a class="act" href="https://reddit.com/r/nflmemes/comments/1vr42v9/the_onion_has_no_chill_lol/" target="_blank" rel="noopener">📱 Reddit</a>
+                        </div>
+                    </div>
+                </div>
+                <div class="post" data-sport="NHL" style="animation-delay:0.48s">
+                    <img class="post-thumb" src="https://preview.redd.it/rhdcpy9ab1kh1.jpeg?width=140&height=133&auto=webp&s=7c020abd91b25888754fadee923eaf0303501a0c" loading="lazy" onerror="this.style.display='none'">
+                    <div class="post-body">
+                        <div class="post-top">
+                            <span class="badge badge-warm">⚡ WARM</span>
+                            <span class="badge badge-score">POD 5.4</span>
+                            <span class="badge badge-sport">NHL</span>
+                            <span class="badge badge-source">[Discussion]</span>
+                        </div>
+                        <div class="post-title"><a href="https://reddit.com/r/nhl/comments/1vrawnu/pacific_division_ripe_for_picking_for_oilers/" target="_blank" rel="noopener">Pacific Division ripe for Picking for Oilers</a></div>
+                        <div class="metrics">
+                            <span class="metric">⬆ <span class="metric-val">219</span></span>
+                            <span class="metric">💬 <span class="metric-val">192</span></span>
+                            <span class="metric">📊 <span class="metric-val">89%</span></span>
+                            <span class="metric">🏅 <span class="metric-val">0</span></span>
+                            <span class="badge badge-source">r/nhl</span>
+                        </div>
+                        <div class="post-actions">
+                            <a class="act" href="https://www.google.com/search?q=Pacific+Division+ripe+for+Picking+for+Oilers+t+shirt&amp;tbm=isch" onclick="return openSearch(this.href, event)">👕 POD</a>
+                            <a class="act" href="https://www.google.com/search?q=Pacific+Division+ripe+for+Picking+for+Oilers&amp;tbm=isch" onclick="return openSearch(this.href, event)">🖼 Images</a>
+                            <a class="act" href="https://reddit.com/r/nhl/comments/1vrawnu/pacific_division_ripe_for_picking_for_oilers/" target="_blank" rel="noopener">📱 Reddit</a>
+                        </div>
+                    </div>
+                </div>
+                <div class="post" data-sport="NFL" style="animation-delay:0.51s">
+                    <img class="post-thumb" src="https://preview.redd.it/hnqktqunnzjh1.jpeg?width=140&height=140&crop=1:1,smart&auto=webp&s=03b16ccbd26f0d7bcc9005acba044e91727c8197" loading="lazy" onerror="this.style.display='none'">
+                    <div class="post-body">
+                        <div class="post-top">
+                            <span class="badge badge-warm">⚡ WARM</span>
+                            <span class="badge badge-score">POD 5.2</span>
+                            <span class="badge badge-sport">NFL</span>
+                            <span class="badge badge-source">[🏈 NFL Meme]</span>
+                        </div>
+                        <div class="post-title"><a href="https://reddit.com/r/nflmemes/comments/1vr2ks5/browns_new_stadium_the_haslems_continue_their/" target="_blank" rel="noopener">Browns New Stadium - The Haslems continue their winning ways</a></div>
+                        <div class="metrics">
+                            <span class="metric">⬆ <span class="metric-val">534</span></span>
+                            <span class="metric">💬 <span class="metric-val">118</span></span>
+                            <span class="metric">📊 <span class="metric-val">99%</span></span>
+                            <span class="metric">🏅 <span class="metric-val">0</span></span>
+                            <span class="badge badge-source">r/nflmemes</span>
+                        </div>
+                        <div class="post-actions">
+                            <a class="act" href="https://www.google.com/search?q=Browns+New+Stadium+-+The+Haslems+continue+their+winning+ways+t+shirt&amp;tbm=isch" onclick="return openSearch(this.href, event)">👕 POD</a>
+                            <a class="act" href="https://www.google.com/search?q=Browns+New+Stadium+-+The+Haslems+continue+their+winning+ways&amp;tbm=isch" onclick="return openSearch(this.href, event)">🖼 Images</a>
+                            <a class="act" href="https://reddit.com/r/nflmemes/comments/1vr2ks5/browns_new_stadium_the_haslems_continue_their/" target="_blank" rel="noopener">📱 Reddit</a>
+                        </div>
+                    </div>
+                </div>
+                <div class="post" data-sport="NFL" style="animation-delay:0.54s">
+                    
+                    <div class="post-body">
+                        <div class="post-top">
+                            <span class="badge badge-warm">⚡ WARM</span>
+                            <span class="badge badge-score">POD 4.7</span>
+                            <span class="badge badge-sport">NFL</span>
+                            <span class="badge badge-source">[Highlight]</span>
+                        </div>
+                        <div class="post-title"><a href="https://reddit.com/r/nfl/comments/1x3ga3e/highlight_kyle_williams_catches_a_34yard/" target="_blank" rel="noopener">[Highlight] Kyle Williams catches a 34-yard touchdown from Drake Maye</a></div>
+                        <div class="metrics">
+                            <span class="metric">⬆ <span class="metric-val">277</span></span>
+                            <span class="metric">💬 <span class="metric-val">114</span></span>
+                            <span class="metric">📊 <span class="metric-val">98%</span></span>
+                            <span class="metric">🏅 <span class="metric-val">0</span></span>
+                            <span class="badge badge-source">r/nfl</span>
+                        </div>
+                        <div class="post-actions">
+                            <a class="act" href="https://www.google.com/search?q=%5BHighlight%5D+Kyle+Williams+catches+a+34-yard+touchdown+from+Drake+Maye+t+shirt&amp;tbm=isch" onclick="return openSearch(this.href, event)">👕 POD</a>
+                            <a class="act" href="https://www.google.com/search?q=%5BHighlight%5D+Kyle+Williams+catches+a+34-yard+touchdown+from+Drake+Maye&amp;tbm=isch" onclick="return openSearch(this.href, event)">🖼 Images</a>
+                            <a class="act" href="https://reddit.com/r/nfl/comments/1x3ga3e/highlight_kyle_williams_catches_a_34yard/" target="_blank" rel="noopener">📱 Reddit</a>
+                        </div>
+                    </div>
+                </div>
+                <div class="post" data-sport="NBA" style="animation-delay:0.57s">
+                    
+                    <div class="post-body">
+                        <div class="post-top">
+                            <span class="badge badge-warm">⚡ WARM</span>
+                            <span class="badge badge-score">POD 4.3</span>
+                            <span class="badge badge-sport">NBA</span>
+                            
+                        </div>
+                        <div class="post-title"><a href="https://reddit.com/r/nba/comments/1x504kt/nikola_jokic_shares_his_mount_rushmore_of_nba/" target="_blank" rel="noopener">Nikola Jokic shares his Mount Rushmore of NBA players: Bill Russell, Michael Jordan, Wilt Chamberlain, and Stephen Curry</a></div>
+                        <div class="metrics">
+                            <span class="metric">⬆ <span class="metric-val">516</span></span>
+                            <span class="metric">💬 <span class="metric-val">329</span></span>
+                            <span class="metric">📊 <span class="metric-val">93%</span></span>
+                            <span class="metric">🏅 <span class="metric-val">0</span></span>
+                            <span class="badge badge-source">r/nba</span>
+                        </div>
+                        <div class="post-actions">
+                            <a class="act" href="https://www.google.com/search?q=Nikola+Jokic+shares+his+Mount+Rushmore+of+NBA+players%3A+Bill+Russell%2C+Michael+Jor+t+shirt&amp;tbm=isch" onclick="return openSearch(this.href, event)">👕 POD</a>
+                            <a class="act" href="https://www.google.com/search?q=Nikola+Jokic+shares+his+Mount+Rushmore+of+NBA+players%3A+Bill+Russell%2C+Michael+Jor&amp;tbm=isch" onclick="return openSearch(this.href, event)">🖼 Images</a>
+                            <a class="act" href="https://reddit.com/r/nba/comments/1x504kt/nikola_jokic_shares_his_mount_rushmore_of_nba/" target="_blank" rel="noopener">📱 Reddit</a>
+                        </div>
+                    </div>
+                </div>
+                <div class="post" data-sport="NBA" style="animation-delay:0.60s">
+                    <img class="post-thumb" src="https://external-preview.redd.it/cXo3eoTCu95xBNXxGbNBTC2_64OP9GLZqq29vLaWpTw.jpeg?width=140&height=78&auto=webp&s=ba8dc2541a54e56b00adf7b302c3d9872c48f90a" loading="lazy" onerror="this.style.display='none'">
+                    <div class="post-body">
+                        <div class="post-top">
+                            <span class="badge badge-warm">⚡ WARM</span>
+                            <span class="badge badge-score">POD 4.2</span>
+                            <span class="badge badge-sport">NBA</span>
+                            <span class="badge badge-source">[Highlight]</span>
+                        </div>
+                        <div class="post-title"><a href="https://reddit.com/r/nba/comments/1vsc1uv/highlight_jokic_plays_his_best_defense_of_the/" target="_blank" rel="noopener">[Highlight] Jokic plays his best defense of the night in a loss to the Ant-less Wolves</a></div>
+                        <div class="metrics">
+                            <span class="metric">⬆ <span class="metric-val">228</span></span>
+                            <span class="metric">💬 <span class="metric-val">78</span></span>
+                            <span class="metric">📊 <span class="metric-val">78%</span></span>
+                            <span class="metric">🏅 <span class="metric-val">0</span></span>
+                            <span class="badge badge-source">r/nba</span>
+                        </div>
+                        <div class="post-actions">
+                            <a class="act" href="https://www.google.com/search?q=%5BHighlight%5D+Jokic+plays+his+best+defense+of+the+night+in+a+loss+to+the+Ant-less++t+shirt&amp;tbm=isch" onclick="return openSearch(this.href, event)">👕 POD</a>
+                            <a class="act" href="https://www.google.com/search?q=%5BHighlight%5D+Jokic+plays+his+best+defense+of+the+night+in+a+loss+to+the+Ant-less+&amp;tbm=isch" onclick="return openSearch(this.href, event)">🖼 Images</a>
+                            <a class="act" href="https://reddit.com/r/nba/comments/1vsc1uv/highlight_jokic_plays_his_best_defense_of_the/" target="_blank" rel="noopener">📱 Reddit</a>
+                        </div>
+                    </div>
+                </div>
+                <div class="post" data-sport="NFL" style="animation-delay:0.63s">
+                    
+                    <div class="post-body">
+                        <div class="post-top">
+                            <span class="badge badge-warm">⚡ WARM</span>
+                            <span class="badge badge-score">POD 4.2</span>
+                            <span class="badge badge-sport">NFL</span>
+                            <span class="badge badge-source">[Highlight]</span>
+                        </div>
+                        <div class="post-title"><a href="https://reddit.com/r/nfl/comments/1x3gh7d/highlight_jayden_daniels_38yard_td_run/" target="_blank" rel="noopener">[Highlight] Jayden Daniels 38-yard TD run</a></div>
+                        <div class="metrics">
+                            <span class="metric">⬆ <span class="metric-val">229</span></span>
+                            <span class="metric">💬 <span class="metric-val">72</span></span>
+                            <span class="metric">📊 <span class="metric-val">98%</span></span>
+                            <span class="metric">🏅 <span class="metric-val">0</span></span>
+                            <span class="badge badge-source">r/nfl</span>
+                        </div>
+                        <div class="post-actions">
+                            <a class="act" href="https://www.google.com/search?q=%5BHighlight%5D+Jayden+Daniels+38-yard+TD+run+t+shirt&amp;tbm=isch" onclick="return openSearch(this.href, event)">👕 POD</a>
+                            <a class="act" href="https://www.google.com/search?q=%5BHighlight%5D+Jayden+Daniels+38-yard+TD+run&amp;tbm=isch" onclick="return openSearch(this.href, event)">🖼 Images</a>
+                            <a class="act" href="https://reddit.com/r/nfl/comments/1x3gh7d/highlight_jayden_daniels_38yard_td_run/" target="_blank" rel="noopener">📱 Reddit</a>
+                        </div>
+                    </div>
+                </div>
+                <div class="post" data-sport="NHL" style="animation-delay:0.66s">
+                    <img class="post-thumb" src="https://external-preview.redd.it/nTY9pOr8UtpcbR909PlAchq3o5cjum3e8cQYtFB50oo.jpeg?width=140&height=78&auto=webp&s=61c5d15ed29b51dcaee184a0a58589a47542a3d3" loading="lazy" onerror="this.style.display='none'">
+                    <div class="post-body">
+                        <div class="post-top">
+                            <span class="badge badge-warm">⚡ WARM</span>
+                            <span class="badge badge-score">POD 4.2</span>
+                            <span class="badge badge-sport">NHL</span>
+                            
+                        </div>
+                        <div class="post-title"><a href="https://reddit.com/r/nhl/comments/1vocxil/hockey_night_in_canada_punjabi_edition_not/" target="_blank" rel="noopener">Hockey Night in Canada: Punjabi Edition not returning after 18 years</a></div>
+                        <div class="metrics">
+                            <span class="metric">⬆ <span class="metric-val">496</span></span>
+                            <span class="metric">💬 <span class="metric-val">319</span></span>
+                            <span class="metric">📊 <span class="metric-val">94%</span></span>
+                            <span class="metric">🏅 <span class="metric-val">0</span></span>
+                            <span class="badge badge-source">r/nhl</span>
+                        </div>
+                        <div class="post-actions">
+                            <a class="act" href="https://www.google.com/search?q=Hockey+Night+in+Canada%3A+Punjabi+Edition+not+returning+after+18+years+t+shirt&amp;tbm=isch" onclick="return openSearch(this.href, event)">👕 POD</a>
+                            <a class="act" href="https://www.google.com/search?q=Hockey+Night+in+Canada%3A+Punjabi+Edition+not+returning+after+18+years&amp;tbm=isch" onclick="return openSearch(this.href, event)">🖼 Images</a>
+                            <a class="act" href="https://reddit.com/r/nhl/comments/1vocxil/hockey_night_in_canada_punjabi_edition_not/" target="_blank" rel="noopener">📱 Reddit</a>
+                        </div>
+                    </div>
+                </div>
+                <div class="post" data-sport="NFL" style="animation-delay:0.69s">
+                    <img class="post-thumb" src="https://external-preview.redd.it/ZTQwNDNjYTlsdWpoMfdSKZXFPtFFBNa2dRqVqTCXb0eFZ4dYJMaM-gIjS4vz.jpeg?width=140&height=106&format=jpg&auto=webp&s=058923b14b8582bc413839eef5edea76ec6215f8" loading="lazy" onerror="this.style.display='none'">
+                    <div class="post-body">
+                        <div class="post-top">
+                            <span class="badge badge-warm">⚡ WARM</span>
+                            <span class="badge badge-score">POD 4.1</span>
+                            <span class="badge badge-sport">NFL</span>
+                            <span class="badge badge-source">[🏈 NFL Meme]</span>
+                        </div>
+                        <div class="post-title"><a href="https://reddit.com/r/nflmemes/comments/1vqg1ha/guys_who_are_still_making_the_500th_jayden/" target="_blank" rel="noopener">Guys who are still making the 500th Jayden Daniel’s 5 joke in a 4 day span</a></div>
+                        <div class="metrics">
+                            <span class="metric">⬆ <span class="metric-val">398</span></span>
+                            <span class="metric">💬 <span class="metric-val">27</span></span>
+                            <span class="metric">📊 <span class="metric-val">91%</span></span>
+                            <span class="metric">🏅 <span class="metric-val">0</span></span>
+                            <span class="badge badge-source">r/nflmemes</span>
+                        </div>
+                        <div class="post-actions">
+                            <a class="act" href="https://www.google.com/search?q=Guys+who+are+still+making+the+500th+Jayden+Daniel%E2%80%99s+5+joke+in+a+4+day+span+t+shirt&amp;tbm=isch" onclick="return openSearch(this.href, event)">👕 POD</a>
+                            <a class="act" href="https://www.google.com/search?q=Guys+who+are+still+making+the+500th+Jayden+Daniel%E2%80%99s+5+joke+in+a+4+day+span&amp;tbm=isch" onclick="return openSearch(this.href, event)">🖼 Images</a>
+                            <a class="act" href="https://reddit.com/r/nflmemes/comments/1vqg1ha/guys_who_are_still_making_the_500th_jayden/" target="_blank" rel="noopener">📱 Reddit</a>
+                        </div>
+                    </div>
+                </div>
+                <div class="post" data-sport="NHL" style="animation-delay:0.72s">
+                    <img class="post-thumb" src="https://preview.redd.it/s358h9l9ffjh1.jpg?width=140&height=98&auto=webp&s=0ceba5bf6d7b05ce455b01458899d17ac3dafef0" loading="lazy" onerror="this.style.display='none'">
+                    <div class="post-body">
+                        <div class="post-top">
+                            <span class="badge badge-warm">⚡ WARM</span>
+                            <span class="badge badge-score">POD 4.1</span>
+                            <span class="badge badge-sport">NHL</span>
+                            
+                        </div>
+                        <div class="post-title"><a href="https://reddit.com/r/nhl/comments/1von64c/dallas_stars_ai_renderings_has_incorrect_logos/" target="_blank" rel="noopener">Dallas Stars’ Ai renderings has incorrect logos and jerseys</a></div>
+                        <div class="metrics">
+                            <span class="metric">⬆ <span class="metric-val">1.3K</span></span>
+                            <span class="metric">💬 <span class="metric-val">146</span></span>
+                            <span class="metric">📊 <span class="metric-val">97%</span></span>
+                            <span class="metric">🏅 <span class="metric-val">0</span></span>
+                            <span class="badge badge-source">r/nhl</span>
+                        </div>
+                        <div class="post-actions">
+                            <a class="act" href="https://www.google.com/search?q=Dallas+Stars%E2%80%99+Ai+renderings+has+incorrect+logos+and+jerseys+t+shirt&amp;tbm=isch" onclick="return openSearch(this.href, event)">👕 POD</a>
+                            <a class="act" href="https://www.google.com/search?q=Dallas+Stars%E2%80%99+Ai+renderings+has+incorrect+logos+and+jerseys&amp;tbm=isch" onclick="return openSearch(this.href, event)">🖼 Images</a>
+                            <a class="act" href="https://reddit.com/r/nhl/comments/1von64c/dallas_stars_ai_renderings_has_incorrect_logos/" target="_blank" rel="noopener">📱 Reddit</a>
+                        </div>
+                    </div>
+                </div>
+                <div class="post" data-sport="NFL" style="animation-delay:0.75s">
+                    <img class="post-thumb" src="https://preview.redd.it/6qhx0jcmqzjh1.jpg?width=140&height=112&auto=webp&s=1bb88a4840ff678dd0f319dd1cab64cf9a36bf99" loading="lazy" onerror="this.style.display='none'">
+                    <div class="post-body">
+                        <div class="post-top">
+                            <span class="badge badge-warm">⚡ WARM</span>
+                            <span class="badge badge-score">POD 4.0</span>
+                            <span class="badge badge-sport">NFL</span>
+                            <span class="badge badge-source">[🏈 NFL Meme]</span>
+                        </div>
+                        <div class="post-title"><a href="https://reddit.com/r/nflmemes/comments/1vr31k4/maybe_in_another_life_it_works_out/" target="_blank" rel="noopener">maybe in another life it works out</a></div>
+                        <div class="metrics">
+                            <span class="metric">⬆ <span class="metric-val">169</span></span>
+                            <span class="metric">💬 <span class="metric-val">62</span></span>
+                            <span class="metric">📊 <span class="metric-val">95%</span></span>
+                            <span class="metric">🏅 <span class="metric-val">0</span></span>
+                            <span class="badge badge-source">r/nflmemes</span>
+                        </div>
+                        <div class="post-actions">
+                            <a class="act" href="https://www.google.com/search?q=maybe+in+another+life+it+works+out+t+shirt&amp;tbm=isch" onclick="return openSearch(this.href, event)">👕 POD</a>
+                            <a class="act" href="https://www.google.com/search?q=maybe+in+another+life+it+works+out&amp;tbm=isch" onclick="return openSearch(this.href, event)">🖼 Images</a>
+                            <a class="act" href="https://reddit.com/r/nflmemes/comments/1vr31k4/maybe_in_another_life_it_works_out/" target="_blank" rel="noopener">📱 Reddit</a>
+                        </div>
+                    </div>
+                </div>
+                <div class="post" data-sport="NFL" style="animation-delay:0.78s">
+                    <img class="post-thumb" src="https://preview.redd.it/uar2q6r46yjh1.gif?frame=1&width=140&height=140&crop=1:1,smart&auto=webp&s=7bbb07103634fc74fed0511dd1b95fd5f28fdbf9" loading="lazy" onerror="this.style.display='none'">
+                    <div class="post-body">
+                        <div class="post-top">
+                            <span class="badge badge-warm">⚡ WARM</span>
+                            <span class="badge badge-score">POD 3.9</span>
+                            <span class="badge badge-sport">NFL</span>
+                            <span class="badge badge-source">[🏈Player Meme]</span>
+                        </div>
+                        <div class="post-title"><a href="https://reddit.com/r/nflmemes/comments/1vqu9d0/something_something_about_the_us_constitution/" target="_blank" rel="noopener">Something, something about the U.S. constitution changing</a></div>
+                        <div class="metrics">
+                            <span class="metric">⬆ <span class="metric-val">457</span></span>
+                            <span class="metric">💬 <span class="metric-val">2</span></span>
+                            <span class="metric">📊 <span class="metric-val">95%</span></span>
+                            <span class="metric">🏅 <span class="metric-val">0</span></span>
+                            <span class="badge badge-source">r/nflmemes</span>
+                        </div>
+                        <div class="post-actions">
+                            <a class="act" href="https://www.google.com/search?q=Something%2C+something+about+the+U.S.+constitution+changing+t+shirt&amp;tbm=isch" onclick="return openSearch(this.href, event)">👕 POD</a>
+                            <a class="act" href="https://www.google.com/search?q=Something%2C+something+about+the+U.S.+constitution+changing&amp;tbm=isch" onclick="return openSearch(this.href, event)">🖼 Images</a>
+                            <a class="act" href="https://reddit.com/r/nflmemes/comments/1vqu9d0/something_something_about_the_us_constitution/" target="_blank" rel="noopener">📱 Reddit</a>
+                        </div>
+                    </div>
+                </div>
+                <div class="post" data-sport="NFL" style="animation-delay:0.81s">
+                    <img class="post-thumb" src="https://preview.redd.it/cwk3jazhewjh1.png?width=140&height=140&crop=1:1,smart&auto=webp&s=855917b871d61194d4e9575e3d8fa3a40041196f" loading="lazy" onerror="this.style.display='none'">
+                    <div class="post-body">
+                        <div class="post-top">
+                            <span class="badge badge-warm">⚡ WARM</span>
+                            <span class="badge badge-score">POD 3.9</span>
+                            <span class="badge badge-sport">NFL</span>
+                            <span class="badge badge-source">[🏈Player Meme]</span>
+                        </div>
+                        <div class="post-title"><a href="https://reddit.com/r/nflmemes/comments/1vqmq58/jaxson_dart_right_before_being_brought_into_the/" target="_blank" rel="noopener">Jaxson Dart right before being brought into the medical tent</a></div>
+                        <div class="metrics">
+                            <span class="metric">⬆ <span class="metric-val">385</span></span>
+                            <span class="metric">💬 <span class="metric-val">11</span></span>
+                            <span class="metric">📊 <span class="metric-val">97%</span></span>
+                            <span class="metric">🏅 <span class="metric-val">0</span></span>
+                            <span class="badge badge-source">r/nflmemes</span>
+                        </div>
+                        <div class="post-actions">
+                            <a class="act" href="https://www.google.com/search?q=Jaxson+Dart+right+before+being+brought+into+the+medical+tent+t+shirt&amp;tbm=isch" onclick="return openSearch(this.href, event)">👕 POD</a>
+                            <a class="act" href="https://www.google.com/search?q=Jaxson+Dart+right+before+being+brought+into+the+medical+tent&amp;tbm=isch" onclick="return openSearch(this.href, event)">🖼 Images</a>
+                            <a class="act" href="https://reddit.com/r/nflmemes/comments/1vqmq58/jaxson_dart_right_before_being_brought_into_the/" target="_blank" rel="noopener">📱 Reddit</a>
+                        </div>
+                    </div>
+                </div>
+                <div class="post" data-sport="NBA" style="animation-delay:0.84s">
+                    <img class="post-thumb" src="https://external-preview.redd.it/HrLZd_TuDm6D_w-faI0TGyVF-wzmXNScRQPcnb6cOo0.jpeg?width=140&height=140&crop=1:1,smart&auto=webp&s=80926c00e881f6cb47a799c0fef1d3f46546c70c" loading="lazy" onerror="this.style.display='none'">
+                    <div class="post-body">
+                        <div class="post-top">
+                            <span class="badge badge-warm">⚡ WARM</span>
+                            <span class="badge badge-score">POD 3.8</span>
+                            <span class="badge badge-sport">NBA</span>
+                            
+                        </div>
+                        <div class="post-title"><a href="https://reddit.com/r/nba/comments/1vsbmf0/og_anunoby_is_intentionally_missing_shots_in/" target="_blank" rel="noopener">OG Anunoby is intentionally missing shots in Times Square so people can try to recreate his iconic game-winning tip-in vs. the Spurs in Game 4 of the 2026 NBA Finals.</a></div>
+                        <div class="metrics">
+                            <span class="metric">⬆ <span class="metric-val">917</span></span>
+                            <span class="metric">💬 <span class="metric-val">47</span></span>
+                            <span class="metric">📊 <span class="metric-val">95%</span></span>
+                            <span class="metric">🏅 <span class="metric-val">0</span></span>
+                            <span class="badge badge-source">r/nba</span>
+                        </div>
+                        <div class="post-actions">
+                            <a class="act" href="https://www.google.com/search?q=OG+Anunoby+is+intentionally+missing+shots+in+Times+Square+so+people+can+try+to+r+t+shirt&amp;tbm=isch" onclick="return openSearch(this.href, event)">👕 POD</a>
+                            <a class="act" href="https://www.google.com/search?q=OG+Anunoby+is+intentionally+missing+shots+in+Times+Square+so+people+can+try+to+r&amp;tbm=isch" onclick="return openSearch(this.href, event)">🖼 Images</a>
+                            <a class="act" href="https://reddit.com/r/nba/comments/1vsbmf0/og_anunoby_is_intentionally_missing_shots_in/" target="_blank" rel="noopener">📱 Reddit</a>
+                        </div>
+                    </div>
+                </div>
+                <div class="post" data-sport="NFL" style="animation-delay:0.87s">
+                    
+                    <div class="post-body">
+                        <div class="post-top">
+                            <span class="badge badge-warm">⚡ WARM</span>
+                            <span class="badge badge-score">POD 3.8</span>
+                            <span class="badge badge-sport">NFL</span>
+                            <span class="badge badge-source">[Highlight]</span>
+                        </div>
+                        <div class="post-title"><a href="https://reddit.com/r/nfl/comments/1x3gdx4/highlight_jaylen_warren_50_yd_td/" target="_blank" rel="noopener">[Highlight] Jaylen Warren 50 yd TD!!</a></div>
+                        <div class="metrics">
+                            <span class="metric">⬆ <span class="metric-val">148</span></span>
+                            <span class="metric">💬 <span class="metric-val">46</span></span>
+                            <span class="metric">📊 <span class="metric-val">96%</span></span>
+                            <span class="metric">🏅 <span class="metric-val">0</span></span>
+                            <span class="badge badge-source">r/nfl</span>
+                        </div>
+                        <div class="post-actions">
+                            <a class="act" href="https://www.google.com/search?q=%5BHighlight%5D+Jaylen+Warren+50+yd+TD%21%21+t+shirt&amp;tbm=isch" onclick="return openSearch(this.href, event)">👕 POD</a>
+                            <a class="act" href="https://www.google.com/search?q=%5BHighlight%5D+Jaylen+Warren+50+yd+TD%21%21&amp;tbm=isch" onclick="return openSearch(this.href, event)">🖼 Images</a>
+                            <a class="act" href="https://reddit.com/r/nfl/comments/1x3gdx4/highlight_jaylen_warren_50_yd_td/" target="_blank" rel="noopener">📱 Reddit</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="section">
+            <div class="section-head">
+                <div class="section-title" style="color:var(--cyan)">📺 ESPN + 📈 Google Trends</div>
+                <span class="section-badge" style="background:var(--warm-bg);color:var(--blue)">32 articles</span>
+            </div>
+            <div class="section-body">
+<div style="padding:0.8rem 1.2rem;border-bottom:1px solid var(--border)"><div style="font-size:0.75rem;font-weight:700;color:var(--cyan);margin-bottom:0.5rem">📈 Google Trends — POD Keywords</div><a class="trend-chip" href="https://www.google.com/search?q=julian+strawther+t+shirt&amp;tbm=isch" onclick="return openSearch(this.href, event)">julian strawther <span class="trend-traffic">200+</span></a><a class="trend-chip" href="https://www.google.com/search?q=warriors+game+today+t+shirt&amp;tbm=isch" onclick="return openSearch(this.href, event)">warriors game today <span class="trend-traffic">200+</span></a><a class="trend-chip" href="https://www.google.com/search?q=paddy+pimblett+t+shirt&amp;tbm=isch" onclick="return openSearch(this.href, event)">paddy pimblett <span class="trend-traffic">500+</span></a><a class="trend-chip" href="https://www.google.com/search?q=stephen+amell+t+shirt&amp;tbm=isch" onclick="return openSearch(this.href, event)">stephen amell <span class="trend-traffic">500+</span></a><a class="trend-chip" href="https://www.google.com/search?q=jokic+t+shirt&amp;tbm=isch" onclick="return openSearch(this.href, event)">jokic <span class="trend-traffic">1000+</span></a></div>
+                <div class="espn">
+                    <img class="espn-img" src="https://a.espncdn.com/photo/2026/1226/r1764247_608x342_16-9.jpg" loading="lazy" onerror="this.style.display='none'">
+                    <div class="espn-body">
+                        <div class="post-top">
+                            <span class="badge badge-source">ESPN NFL</span>
+                            <span class="badge badge-cold">❄️</span>
+                            <span class="badge badge-score">POD 1.5</span>
+                        </div>
+                        <div class="espn-title"><a href="https://www.espn.com/nfl/story/_/id/50882023/rams-seahawks-christmas-playoffs-darnold-jsn-stafford" target="_blank" rel="noopener">JSN's performance helps lift Seahawks to win, hurting Rams' playoff hopes</a></div>
+                        <div class="espn-desc">Can the Rams still make the playoffs? Has Seattle found its winning formula? What to know after Friday night's game.</div>
+                        <div class="post-actions" style="margin-top:0.3rem">
+                            <a class="act" href="https://www.google.com/search?q=JSN%27s+performance+helps+lift+Seahawks+to+win%2C+hurting+Rams%27+playoff+hopes+t+shirt&amp;tbm=isch" onclick="return openSearch(this.href, event)">👕 POD Search</a>
+                        </div>
+                    </div>
+                </div>
+                <div class="espn">
+                    <img class="espn-img" src="https://s.espncdn.com/stitcher/sports/football/nfl/events/401873143.png?templateId=espn.applewatch.awayhome.1" loading="lazy" onerror="this.style.display='none'">
+                    <div class="espn-body">
+                        <div class="post-top">
+                            <span class="badge badge-source">ESPN NFL</span>
+                            <span class="badge badge-cold">❄️</span>
+                            <span class="badge badge-score">POD 1.5</span>
+                        </div>
+                        <div class="espn-title"><a href="http://www.espn.com/nfl/recap?gameId=401873143" target="_blank" rel="noopener">Seahawks capitalize on Rams' costly fourth-down gamble to strengthen playoff position</a></div>
+                        <div class="espn-desc">— Jarran Reed and Byron Murphy II stuffed Matthew Stafford on a fourth-down quarterback sneak, and Sam Darnold connected</div>
+                        <div class="post-actions" style="margin-top:0.3rem">
+                            <a class="act" href="https://www.google.com/search?q=Seahawks+capitalize+on+Rams%27+costly+fourth-down+gamble+to+strengthen+playoff+position+t+shirt&amp;tbm=isch" onclick="return openSearch(this.href, event)">👕 POD Search</a>
+                        </div>
+                    </div>
+                </div>
+                <div class="espn">
+                    <img class="espn-img" src="https://a.espncdn.com/photo/2026/1214/r1759739_608x342_16-9.jpg" loading="lazy" onerror="this.style.display='none'">
+                    <div class="espn-body">
+                        <div class="post-top">
+                            <span class="badge badge-source">ESPN NFL</span>
+                            <span class="badge badge-cold">❄️</span>
+                            <span class="badge badge-score">POD 1.5</span>
+                        </div>
+                        <div class="espn-title"><a href="https://www.espn.com/nfl/story/_/id/50646627/receiving-record-jaxon-smith-njigba-calvin-johnson" target="_blank" rel="noopener">Jaxon Smith-Njigba's pace to break NFL receiving record: First WR to 2,000 yards?</a></div>
+                        <div class="espn-desc">JSN has 1,734 receiving yards through 15 games. We are tracking how close he comes to breaking Calvin Johnson's record o</div>
+                        <div class="post-actions" style="margin-top:0.3rem">
+                            <a class="act" href="https://www.google.com/search?q=Jaxon+Smith-Njigba%27s+pace+to+break+NFL+receiving+record%3A+First+WR+to+2%2C000+yards%3F+t+shirt&amp;tbm=isch" onclick="return openSearch(this.href, event)">👕 POD Search</a>
+                        </div>
+                    </div>
+                </div>
+                <div class="espn">
+                    <img class="espn-img" src="https://a.espncdn.com/photo/2026/1226/r1764245_608x342_16-9.jpg" loading="lazy" onerror="this.style.display='none'">
+                    <div class="espn-body">
+                        <div class="post-top">
+                            <span class="badge badge-source">ESPN NFL</span>
+                            <span class="badge badge-cold">❄️</span>
+                            <span class="badge badge-score">POD 1.5</span>
+                        </div>
+                        <div class="espn-title"><a href="https://www.espn.com/nfl/story/_/id/50876017/week-16-highlights-best-plays-touchdowns-2026" target="_blank" rel="noopener">Week 16 NFL highlights: Best plays, moments, touchdowns, more</a></div>
+                        <div class="espn-desc">Check here for top moments and TDs from Week 16.</div>
+                        <div class="post-actions" style="margin-top:0.3rem">
+                            <a class="act" href="https://www.google.com/search?q=Week+16+NFL+highlights%3A+Best+plays%2C+moments%2C+touchdowns%2C+more+t+shirt&amp;tbm=isch" onclick="return openSearch(this.href, event)">👕 POD Search</a>
+                        </div>
+                    </div>
+                </div>
+                <div class="espn">
+                    <img class="espn-img" src="https://a.espncdn.com/photo/2026/1217/nfl_playoffprobabilities_tt_1296x729.jpg" loading="lazy" onerror="this.style.display='none'">
+                    <div class="espn-body">
+                        <div class="post-top">
+                            <span class="badge badge-source">ESPN NFL</span>
+                            <span class="badge badge-cold">❄️</span>
+                            <span class="badge badge-score">POD 1.5</span>
+                        </div>
+                        <div class="espn-title"><a href="https://www.espn.com/espn/feature/story/_/id/50725352/2026-nfl-playoff-live-bracket-projections-seed-chances" target="_blank" rel="noopener">Live tracking 2026 NFL playoff picture in Week 16: Bracket, seeds, draft order</a></div>
+                        <div class="espn-desc">We're following the NFL playoff picture and tight races in Weeks 16-18, plus the projected draft order. Which teams will</div>
+                        <div class="post-actions" style="margin-top:0.3rem">
+                            <a class="act" href="https://www.google.com/search?q=Live+tracking+2026+NFL+playoff+picture+in+Week+16%3A+Bracket%2C+seeds%2C+draft+order+t+shirt&amp;tbm=isch" onclick="return openSearch(this.href, event)">👕 POD Search</a>
+                        </div>
+                    </div>
+                </div>
+                <div class="espn">
+                    <img class="espn-img" src="https://a.espncdn.com/photo/2015/0522/mlb_a_glove01jr_B_1296x729.jpg" loading="lazy" onerror="this.style.display='none'">
+                    <div class="espn-body">
+                        <div class="post-top">
+                            <span class="badge badge-source">ESPN MLB</span>
+                            <span class="badge badge-cold">❄️</span>
+                            <span class="badge badge-score">POD 1.5</span>
+                        </div>
+                        <div class="espn-title"><a href="https://www.espn.com/mlb/story/_/id/50869539/bobby-shantz-1952-al-mvp-3-all-star-dies-101" target="_blank" rel="noopener">Bobby Shantz, 1952 AL MVP and 3-time All-Star, dies at 101</a></div>
+                        <div class="espn-desc">Bobby Shantz, the 1952 Most Valuable Player in the American League and last living member of the Philadelphia Athletics,</div>
+                        <div class="post-actions" style="margin-top:0.3rem">
+                            <a class="act" href="https://www.google.com/search?q=Bobby+Shantz%2C+1952+AL+MVP+and+3-time+All-Star%2C+dies+at+101+t+shirt&amp;tbm=isch" onclick="return openSearch(this.href, event)">👕 POD Search</a>
+                        </div>
+                    </div>
+                </div>
+                <div class="espn">
+                    <img class="espn-img" src="https://a.espncdn.com/photo/2026/1103/r1740589_1296x729_16-9.jpg" loading="lazy" onerror="this.style.display='none'">
+                    <div class="espn-body">
+                        <div class="post-top">
+                            <span class="badge badge-source">ESPN MLB</span>
+                            <span class="badge badge-cold">❄️</span>
+                            <span class="badge badge-score">POD 1.5</span>
+                        </div>
+                        <div class="espn-title"><a href="https://www.espn.com/mlb/story/_/id/50868180/rob-manfred-says-mlb-lost-money-7-straight-seasons" target="_blank" rel="noopener">Manfred, in letter to Congress, says MLB has lost money for seven years</a></div>
+                        <div class="espn-desc">Rob Manfred told Congress on Wednesday that MLB has lost money in seven years while defending its push for a salary cap.</div>
+                        <div class="post-actions" style="margin-top:0.3rem">
+                            <a class="act" href="https://www.google.com/search?q=Manfred%2C+in+letter+to+Congress%2C+says+MLB+has+lost+money+for+seven+years+t+shirt&amp;tbm=isch" onclick="return openSearch(this.href, event)">👕 POD Search</a>
+                        </div>
+                    </div>
+                </div>
+                <div class="espn">
+                    <img class="espn-img" src="https://s.espncdn.com/stitcher/sports/hockey/nhl/events/401893001.png?templateId=espn.applewatch.awayhome.1" loading="lazy" onerror="this.style.display='none'">
+                    <div class="espn-body">
+                        <div class="post-top">
+                            <span class="badge badge-source">ESPN NHL</span>
+                            <span class="badge badge-cold">❄️</span>
+                            <span class="badge badge-score">POD 1.5</span>
+                        </div>
+                        <div class="espn-title"><a href="http://www.espn.com/nhl/preview?gameId=401893001" target="_blank" rel="noopener">Jets take on the Wild after shootout victory</a></div>
+                        <div class="espn-desc">Winnipeg Jets (19-15-5, in the Central Division) vs. Minnesota Wild (24-8-7, in the Central Division)</div>
+                        <div class="post-actions" style="margin-top:0.3rem">
+                            <a class="act" href="https://www.google.com/search?q=Jets+take+on+the+Wild+after+shootout+victory+t+shirt&amp;tbm=isch" onclick="return openSearch(this.href, event)">👕 POD Search</a>
+                        </div>
+                    </div>
+                </div>
+                <div class="espn">
+                    <img class="espn-img" src="https://s.espncdn.com/stitcher/sports/hockey/nhl/events/401893003.png?templateId=espn.applewatch.awayhome.1" loading="lazy" onerror="this.style.display='none'">
+                    <div class="espn-body">
+                        <div class="post-top">
+                            <span class="badge badge-source">ESPN NHL</span>
+                            <span class="badge badge-cold">❄️</span>
+                            <span class="badge badge-score">POD 1.5</span>
+                        </div>
+                        <div class="espn-title"><a href="http://www.espn.com/nhl/preview?gameId=401893003" target="_blank" rel="noopener">Kings host the Mammoth after Kempe's hat trick</a></div>
+                        <div class="espn-desc">Utah Mammoth (20-14-5, in the Central Division) vs. Los Angeles Kings (15-17-3, in the Pacific Division)</div>
+                        <div class="post-actions" style="margin-top:0.3rem">
+                            <a class="act" href="https://www.google.com/search?q=Kings+host+the+Mammoth+after+Kempe%27s+hat+trick+t+shirt&amp;tbm=isch" onclick="return openSearch(this.href, event)">👕 POD Search</a>
+                        </div>
+                    </div>
+                </div>
+                <div class="espn">
+                    <img class="espn-img" src="https://s.espncdn.com/stitcher/sports/basketball/nba/events/401909100.png?templateId=espn.applewatch.awayhome.1" loading="lazy" onerror="this.style.display='none'">
+                    <div class="espn-body">
+                        <div class="post-top">
+                            <span class="badge badge-source">ESPN NBA</span>
+                            <span class="badge badge-cold">❄️</span>
+                            <span class="badge badge-score">POD 0.0</span>
+                        </div>
+                        <div class="espn-title"><a href="http://www.espn.com/nba/recap?gameId=401909100" target="_blank" rel="noopener">Thunder beat Timberwolves 114-107 behind hot-shooting backcourt mates Gilgeous-Alexander and McCain</a></div>
+                        <div class="espn-desc">— Shai Gilgeous-Alexander had 38 points and seven assists and Jared McCain scored a season-high 31 points to help the Ok</div>
+                        <div class="post-actions" style="margin-top:0.3rem">
+                            <a class="act" href="https://www.google.com/search?q=Thunder+beat+Timberwolves+114-107+behind+hot-shooting+backcourt+mates+Gilgeous-Alexander+and+McCain+t+shirt&amp;tbm=isch" onclick="return openSearch(this.href, event)">👕 POD Search</a>
+                        </div>
+                    </div>
+                </div>
+                <div class="espn">
+                    <img class="espn-img" src="https://a.espncdn.com/photo/2026/1226/r1764241_600x400_3-2.jpg" loading="lazy" onerror="this.style.display='none'">
+                    <div class="espn-body">
+                        <div class="post-top">
+                            <span class="badge badge-source">ESPN NBA</span>
+                            <span class="badge badge-cold">❄️</span>
+                            <span class="badge badge-score">POD 0.0</span>
+                        </div>
+                        <div class="espn-title"><a href="https://www.espn.com/nba/story/_/id/50881903/lebron-gets-mixed-reception-reflects-fondly-la" target="_blank" rel="noopener">LeBron James gets mixed reception but reflects fondly on time in L.A.</a></div>
+                        <div class="espn-desc">LeBron James reflected fondly on his time in L.A. after his first game against the Lakers since departing to Philadelphi</div>
+                        <div class="post-actions" style="margin-top:0.3rem">
+                            <a class="act" href="https://www.google.com/search?q=LeBron+James+gets+mixed+reception+but+reflects+fondly+on+time+in+L.A.+t+shirt&amp;tbm=isch" onclick="return openSearch(this.href, event)">👕 POD Search</a>
+                        </div>
+                    </div>
+                </div>
+                <div class="espn">
+                    <img class="espn-img" src="https://espnmedia-cdn.akamaized.net/espn/media/common/wsc/2026/1226/f53b9d5f-5e95-4a68-9118-4947cc83e7f9/f53b9d5f-5e95-4a68-9118-4947cc83e7f9.jpg" loading="lazy" onerror="this.style.display='none'">
+                    <div class="espn-body">
+                        <div class="post-top">
+                            <span class="badge badge-source">ESPN NBA</span>
+                            <span class="badge badge-cold">❄️</span>
+                            <span class="badge badge-score">POD 0.0</span>
+                        </div>
+                        <div class="espn-title"><a href="https://www.espn.com/video/clip/_/id/50881900/game-highlights" target="_blank" rel="noopener">Oklahoma City Thunder vs. Minnesota Timberwolves: Game Highlights</a></div>
+                        <div class="espn-desc">Oklahoma City Thunder vs. Minnesota Timberwolves: Game Highlights</div>
+                        <div class="post-actions" style="margin-top:0.3rem">
+                            <a class="act" href="https://www.google.com/search?q=Oklahoma+City+Thunder+vs.+Minnesota+Timberwolves%3A+Game+Highlights+t+shirt&amp;tbm=isch" onclick="return openSearch(this.href, event)">👕 POD Search</a>
+                        </div>
+                    </div>
+                </div>
+                <div class="espn">
+                    <img class="espn-img" src="https://a.espncdn.com/photo/2026/1224/261225_nba_christams-games_16x9_608x342.jpg" loading="lazy" onerror="this.style.display='none'">
+                    <div class="espn-body">
+                        <div class="post-top">
+                            <span class="badge badge-source">ESPN NBA</span>
+                            <span class="badge badge-cold">❄️</span>
+                            <span class="badge badge-score">POD 0.0</span>
+                        </div>
+                        <div class="espn-title"><a href="https://www.espn.com/nba/story/_/id/50850095/christmas-lessons-contenders-hope-concern" target="_blank" rel="noopener">NBA Christmas games: Reasons for hope, concern for 10 contenders</a></div>
+                        <div class="espn-desc">'Tis the season for hope. But these 10 contenders also have some coal in their stockings.</div>
+                        <div class="post-actions" style="margin-top:0.3rem">
+                            <a class="act" href="https://www.google.com/search?q=NBA+Christmas+games%3A+Reasons+for+hope%2C+concern+for+10+contenders+t+shirt&amp;tbm=isch" onclick="return openSearch(this.href, event)">👕 POD Search</a>
+                        </div>
+                    </div>
+                </div>
+                <div class="espn">
+                    <img class="espn-img" src="https://a.espncdn.com/photo/2026/1225/r1764152_1296x729_16-9.jpg" loading="lazy" onerror="this.style.display='none'">
+                    <div class="espn-body">
+                        <div class="post-top">
+                            <span class="badge badge-source">ESPN NBA</span>
+                            <span class="badge badge-cold">❄️</span>
+                            <span class="badge badge-score">POD 0.0</span>
+                        </div>
+                        <div class="espn-title"><a href="https://www.espn.com/nba/story/_/id/50875854/nba-christmas-day-2026-arrivals-fashion" target="_blank" rel="noopener">NBA Christmas Day: LeBron James, Victor Wembanyama headline top arrivals</a></div>
+                        <div class="espn-desc">The top fits and looks on the holiday as the NBA plays a loaded five-game slate from day to night.</div>
+                        <div class="post-actions" style="margin-top:0.3rem">
+                            <a class="act" href="https://www.google.com/search?q=NBA+Christmas+Day%3A+LeBron+James%2C+Victor+Wembanyama+headline+top+arrivals+t+shirt&amp;tbm=isch" onclick="return openSearch(this.href, event)">👕 POD Search</a>
+                        </div>
+                    </div>
+                </div>
+                <div class="espn">
+                    <img class="espn-img" src="https://a.espncdn.com/photo/2026/1226/r1764238_600x400_3-2.jpg" loading="lazy" onerror="this.style.display='none'">
+                    <div class="espn-body">
+                        <div class="post-top">
+                            <span class="badge badge-source">ESPN NBA</span>
+                            <span class="badge badge-cold">❄️</span>
+                            <span class="badge badge-score">POD 0.0</span>
+                        </div>
+                        <div class="espn-title"><a href="https://www.espn.com/nba/story/_/id/50881751/bronny-guards-lebron-bests-dad-nba-1st-father-son-duel" target="_blank" rel="noopener">Bronny James defends LeBron, bests dad in NBA's first father-son duel</a></div>
+                        <div class="espn-desc">Bronny James got the best of LeBron in the NBA's first father-son duo to play against one another after successfully def</div>
+                        <div class="post-actions" style="margin-top:0.3rem">
+                            <a class="act" href="https://www.google.com/search?q=Bronny+James+defends+LeBron%2C+bests+dad+in+NBA%27s+first+father-son+duel+t+shirt&amp;tbm=isch" onclick="return openSearch(this.href, event)">👕 POD Search</a>
+                        </div>
+                    </div>
+                </div>
+                <div class="espn">
+                    <img class="espn-img" src="https://espnmedia-cdn.akamaized.net/espn/media/common/wsc/2026/1226/f8a60afa-dbc6-49f4-870f-c544fa383051/f8a60afa-dbc6-49f4-870f-c544fa383051.jpg" loading="lazy" onerror="this.style.display='none'">
+                    <div class="espn-body">
+                        <div class="post-top">
+                            <span class="badge badge-source">ESPN NBA</span>
+                            <span class="badge badge-cold">❄️</span>
+                            <span class="badge badge-score">POD 0.0</span>
+                        </div>
+                        <div class="espn-title"><a href="https://www.espn.com/video/clip/_/id/50881227/game-highlights" target="_blank" rel="noopener">Philadelphia 76ers vs. Los Angeles Lakers: Game Highlights</a></div>
+                        <div class="espn-desc">Philadelphia 76ers vs. Los Angeles Lakers: Game Highlights</div>
+                        <div class="post-actions" style="margin-top:0.3rem">
+                            <a class="act" href="https://www.google.com/search?q=Philadelphia+76ers+vs.+Los+Angeles+Lakers%3A+Game+Highlights+t+shirt&amp;tbm=isch" onclick="return openSearch(this.href, event)">👕 POD Search</a>
+                        </div>
+                    </div>
+                </div>
+                <div class="espn">
+                    <img class="espn-img" src="https://espnmedia-cdn.akamaized.net/espn/media/common/2026/1225/ss_20261225_195407829_3806161/ss_20261225_195407829_3806161.jpg" loading="lazy" onerror="this.style.display='none'">
+                    <div class="espn-body">
+                        <div class="post-top">
+                            <span class="badge badge-source">ESPN NBA</span>
+                            <span class="badge badge-cold">❄️</span>
+                            <span class="badge badge-score">POD 0.0</span>
+                        </div>
+                        <div class="espn-title"><a href="https://www.espn.com/video/clip/_/id/50880974/lebron-ultra-proud-bronny-christmas-showdown" target="_blank" rel="noopener">LeBron 'ultra proud' of Bronny after Christmas showdown</a></div>
+                        <div class="espn-desc">LeBron 'ultra proud' of Bronny after Christmas showdown</div>
+                        <div class="post-actions" style="margin-top:0.3rem">
+                            <a class="act" href="https://www.google.com/search?q=LeBron+%27ultra+proud%27+of+Bronny+after+Christmas+showdown+t+shirt&amp;tbm=isch" onclick="return openSearch(this.href, event)">👕 POD Search</a>
+                        </div>
+                    </div>
+                </div>
+                <div class="espn">
+                    <img class="espn-img" src="https://a.espncdn.com/photo/2026/1226/r1764246_608x342_16-9.jpg" loading="lazy" onerror="this.style.display='none'">
+                    <div class="espn-body">
+                        <div class="post-top">
+                            <span class="badge badge-source">ESPN NFL</span>
+                            <span class="badge badge-cold">❄️</span>
+                            <span class="badge badge-score">POD 0.0</span>
+                        </div>
+                        <div class="espn-title"><a href="https://www.espn.com/nfl/story/_/id/50882069/seahawks-troll-rams-christmas" target="_blank" rel="noopener">Seahawks gift coal to Rams, troll rivals multiple times after Christmas win</a></div>
+                        <div class="espn-desc">The Seattle Seahawks made sure to rub salt in the Los Angeles Rams' wounds after a Christmas victory.</div>
+                        <div class="post-actions" style="margin-top:0.3rem">
+                            <a class="act" href="https://www.google.com/search?q=Seahawks+gift+coal+to+Rams%2C+troll+rivals+multiple+times+after+Christmas+win+t+shirt&amp;tbm=isch" onclick="return openSearch(this.href, event)">👕 POD Search</a>
+                        </div>
+                    </div>
+                </div>
+                <div class="espn">
+                    <img class="espn-img" src="https://espnmedia-cdn.akamaized.net/espn/media/common/wsc/2026/1226/7fa1664e-8e09-4b3e-925a-e7cf43396bd4/7fa1664e-8e09-4b3e-925a-e7cf43396bd4.jpg" loading="lazy" onerror="this.style.display='none'">
+                    <div class="espn-body">
+                        <div class="post-top">
+                            <span class="badge badge-source">ESPN NFL</span>
+                            <span class="badge badge-cold">❄️</span>
+                            <span class="badge badge-score">POD 0.0</span>
+                        </div>
+                        <div class="espn-title"><a href="https://www.espn.com/video/clip/_/id/50882037/seahawks-take-rams-secure-third-straight-10-win-season" target="_blank" rel="noopener">Seahawks take down Rams to secure third straight 10-win season</a></div>
+                        <div class="espn-desc">Seahawks take down Rams to secure third straight 10-win season</div>
+                        <div class="post-actions" style="margin-top:0.3rem">
+                            <a class="act" href="https://www.google.com/search?q=Seahawks+take+down+Rams+to+secure+third+straight+10-win+season+t+shirt&amp;tbm=isch" onclick="return openSearch(this.href, event)">👕 POD Search</a>
+                        </div>
+                    </div>
+                </div>
+                <div class="espn">
+                    <img class="espn-img" src="https://a.espncdn.com/photo/2026/1222/r1763286_608x342_16-9.jpg" loading="lazy" onerror="this.style.display='none'">
+                    <div class="espn-body">
+                        <div class="post-top">
+                            <span class="badge badge-source">ESPN NFL</span>
+                            <span class="badge badge-cold">❄️</span>
+                            <span class="badge badge-score">POD 0.0</span>
+                        </div>
+                        <div class="espn-title"><a href="https://www.espn.com/nfl/story/_/id/50849746/week-16-picks-predictions-schedule-fantasy-odds-2026" target="_blank" rel="noopener">NFL Week 16 preview: Picks, predictions, schedule, betting odds, fantasy tips</a></div>
+                        <div class="espn-desc">Get ready for 49ers-Chiefs, Giants-Lions, Panthers-Steelers and more. We have picks, predictions and more for 12 remaini</div>
+                        <div class="post-actions" style="margin-top:0.3rem">
+                            <a class="act" href="https://www.google.com/search?q=NFL+Week+16+preview%3A+Picks%2C+predictions%2C+schedule%2C+betting+odds%2C+fantasy+tips+t+shirt&amp;tbm=isch" onclick="return openSearch(this.href, event)">👕 POD Search</a>
+                        </div>
+                    </div>
+                </div>
+                <div class="espn">
+                    <img class="espn-img" src="https://a.espncdn.com/photo/2025/1222/r1592803_608x342_16-9.jpg" loading="lazy" onerror="this.style.display='none'">
+                    <div class="espn-body">
+                        <div class="post-top">
+                            <span class="badge badge-source">ESPN MLB</span>
+                            <span class="badge badge-cold">❄️</span>
+                            <span class="badge badge-score">POD 0.0</span>
+                        </div>
+                        <div class="espn-title"><a href="https://www.espn.com/mlb/story/_/id/47391685/mlb-offseason-2025-26-rankings-biggest-christmas-week-trades-signings-yamamoto-mcgwire-zito" target="_blank" rel="noopener">Ranking biggest MLB Christmas week moves</a></div>
+                        <div class="espn-desc">Who says the baseball offseason slows down for the holidays? Let's remember some free agent signings and trades.</div>
+                        <div class="post-actions" style="margin-top:0.3rem">
+                            <a class="act" href="https://www.google.com/search?q=Ranking+biggest+MLB+Christmas+week+moves+t+shirt&amp;tbm=isch" onclick="return openSearch(this.href, event)">👕 POD Search</a>
+                        </div>
+                    </div>
+                </div>
+                <div class="espn">
+                    <img class="espn-img" src="https://a.espncdn.com/photo/2026/1218/r1761681_608x342_16-9.jpg" loading="lazy" onerror="this.style.display='none'">
+                    <div class="espn-body">
+                        <div class="post-top">
+                            <span class="badge badge-source">ESPN MLB</span>
+                            <span class="badge badge-cold">❄️</span>
+                            <span class="badge badge-score">POD 0.0</span>
+                        </div>
+                        <div class="espn-title"><a href="https://www.espn.com/mlb/story/_/id/50819529/frustrated-fanbases-yankees-phillies-mets-giants" target="_blank" rel="noopener">MLB aggrieved fan index: The 10 most frustrated fanbases of 2026</a></div>
+                        <div class="espn-desc">Who has reason for jeer this holiday season? We break down which teams' fans have the most right to be mad.</div>
+                        <div class="post-actions" style="margin-top:0.3rem">
+                            <a class="act" href="https://www.google.com/search?q=MLB+aggrieved+fan+index%3A+The+10+most+frustrated+fanbases+of+2026+t+shirt&amp;tbm=isch" onclick="return openSearch(this.href, event)">👕 POD Search</a>
+                        </div>
+                    </div>
+                </div>
+                <div class="espn">
+                    <img class="espn-img" src="https://a.espncdn.com/photo/2026/1221/r1763017_600x600_1-1.jpg" loading="lazy" onerror="this.style.display='none'">
+                    <div class="espn-body">
+                        <div class="post-top">
+                            <span class="badge badge-source">ESPN MLB</span>
+                            <span class="badge badge-cold">❄️</span>
+                            <span class="badge badge-score">POD 0.0</span>
+                        </div>
+                        <div class="espn-title"><a href="https://www.espn.com/nfl/story/_/id/50852123/california-sues-draftkings-offering-daily-fantasy-contests" target="_blank" rel="noopener">California files lawsuit against DraftKings over daily fantasy sports contests</a></div>
+                        <div class="espn-desc">California attorney general Rob Bonta on Monday announced a lawsuit against DraftKings, accusing the company of offering</div>
+                        <div class="post-actions" style="margin-top:0.3rem">
+                            <a class="act" href="https://www.google.com/search?q=California+files+lawsuit+against+DraftKings+over+daily+fantasy+sports+contests+t+shirt&amp;tbm=isch" onclick="return openSearch(this.href, event)">👕 POD Search</a>
+                        </div>
+                    </div>
+                </div>
+                <div class="espn">
+                    <img class="espn-img" src="https://a.espncdn.com/photo/2026/1221/r1762645_1296x729_16-9.jpg" loading="lazy" onerror="this.style.display='none'">
+                    <div class="espn-body">
+                        <div class="post-top">
+                            <span class="badge badge-source">ESPN MLB</span>
+                            <span class="badge badge-cold">❄️</span>
+                            <span class="badge badge-score">POD 0.0</span>
+                        </div>
+                        <div class="espn-title"><a href="https://www.espn.com/mlb/story/_/id/50819219/mlb-lockout-angels-phillies-yankees-dodgers" target="_blank" rel="noopener">How Phillies, Angels and Yankees front offices are spending the lockout</a></div>
+                        <div class="espn-desc">Here's what 12 MLB front offices are up to with baseball shut down.</div>
+                        <div class="post-actions" style="margin-top:0.3rem">
+                            <a class="act" href="https://www.google.com/search?q=How+Phillies%2C+Angels+and+Yankees+front+offices+are+spending+the+lockout+t+shirt&amp;tbm=isch" onclick="return openSearch(this.href, event)">👕 POD Search</a>
+                        </div>
+                    </div>
+                </div>
+                <div class="espn">
+                    <img class="espn-img" src="https://a.espncdn.com/photo/2026/1219/r1762080_1296x518_5-2.jpg" loading="lazy" onerror="this.style.display='none'">
+                    <div class="espn-body">
+                        <div class="post-top">
+                            <span class="badge badge-source">ESPN MLB</span>
+                            <span class="badge badge-cold">❄️</span>
+                            <span class="badge badge-score">POD 0.0</span>
+                        </div>
+                        <div class="espn-title"><a href="https://www.espn.com/nfl/story/_/id/50838948/mahomes-milestone-td-footballs-chiefs-teammates" target="_blank" rel="noopener">How Patrick Mahomes became the Chiefs' best retriever, and why teammates love it</a></div>
+                        <div class="espn-desc">Over his 10 NFL seasons, Mahomes is known for having developed an innate instinct to collect the ball after the mileston</div>
+                        <div class="post-actions" style="margin-top:0.3rem">
+                            <a class="act" href="https://www.google.com/search?q=How+Patrick+Mahomes+became+the+Chiefs%27+best+retriever%2C+and+why+teammates+love+it+t+shirt&amp;tbm=isch" onclick="return openSearch(this.href, event)">👕 POD Search</a>
+                        </div>
+                    </div>
+                </div>
+                <div class="espn">
+                    <img class="espn-img" src="https://a.espncdn.com/photo/2020/0506/r695896_1296x729_16-9.jpg" loading="lazy" onerror="this.style.display='none'">
+                    <div class="espn-body">
+                        <div class="post-top">
+                            <span class="badge badge-source">ESPN MLB</span>
+                            <span class="badge badge-cold">❄️</span>
+                            <span class="badge badge-score">POD 0.0</span>
+                        </div>
+                        <div class="espn-title"><a href="https://www.espn.com/mlb/story/_/id/50838704/sources-angels-pare-candidate-list-head-baseball-ops" target="_blank" rel="noopener">Sources: Angels significantly pare down candidate list for head of baseball ops</a></div>
+                        <div class="espn-desc">The Angels' new ownership group has significantly pared down the list of candidates for its new head of baseball operati</div>
+                        <div class="post-actions" style="margin-top:0.3rem">
+                            <a class="act" href="https://www.google.com/search?q=Sources%3A+Angels+significantly+pare+down+candidate+list+for+head+of+baseball+ops+t+shirt&amp;tbm=isch" onclick="return openSearch(this.href, event)">👕 POD Search</a>
+                        </div>
+                    </div>
+                </div>
+                <div class="espn">
+                    <img class="espn-img" src="https://s.espncdn.com/stitcher/sports/hockey/nhl/events/401892995.png?templateId=espn.applewatch.awayhome.1" loading="lazy" onerror="this.style.display='none'">
+                    <div class="espn-body">
+                        <div class="post-top">
+                            <span class="badge badge-source">ESPN NHL</span>
+                            <span class="badge badge-cold">❄️</span>
+                            <span class="badge badge-score">POD 0.0</span>
+                        </div>
+                        <div class="espn-title"><a href="http://www.espn.com/nhl/preview?gameId=401892995" target="_blank" rel="noopener">Bruins bring losing streak into home matchup against the Islanders</a></div>
+                        <div class="espn-desc">New York Islanders (18-12-7, in the Metropolitan Division) vs. Boston Bruins (19-17-1, in the Atlantic Division)</div>
+                        <div class="post-actions" style="margin-top:0.3rem">
+                            <a class="act" href="https://www.google.com/search?q=Bruins+bring+losing+streak+into+home+matchup+against+the+Islanders+t+shirt&amp;tbm=isch" onclick="return openSearch(this.href, event)">👕 POD Search</a>
+                        </div>
+                    </div>
+                </div>
+                <div class="espn">
+                    <img class="espn-img" src="https://s.espncdn.com/stitcher/sports/hockey/nhl/events/401893000.png?templateId=espn.applewatch.awayhome.1" loading="lazy" onerror="this.style.display='none'">
+                    <div class="espn-body">
+                        <div class="post-top">
+                            <span class="badge badge-source">ESPN NHL</span>
+                            <span class="badge badge-cold">❄️</span>
+                            <span class="badge badge-score">POD 0.0</span>
+                        </div>
+                        <div class="espn-title"><a href="http://www.espn.com/nhl/preview?gameId=401893000" target="_blank" rel="noopener">Predators play the Red Wings, look to break home skid</a></div>
+                        <div class="espn-desc">Detroit Red Wings (14-18-5, in the Atlantic Division) vs. Nashville Predators (19-10-8, in the Central Division)</div>
+                        <div class="post-actions" style="margin-top:0.3rem">
+                            <a class="act" href="https://www.google.com/search?q=Predators+play+the+Red+Wings%2C+look+to+break+home+skid+t+shirt&amp;tbm=isch" onclick="return openSearch(this.href, event)">👕 POD Search</a>
+                        </div>
+                    </div>
+                </div>
+                <div class="espn">
+                    <img class="espn-img" src="https://s.espncdn.com/stitcher/sports/hockey/nhl/events/401892997.png?templateId=espn.applewatch.awayhome.1" loading="lazy" onerror="this.style.display='none'">
+                    <div class="espn-body">
+                        <div class="post-top">
+                            <span class="badge badge-source">ESPN NHL</span>
+                            <span class="badge badge-cold">❄️</span>
+                            <span class="badge badge-score">POD 0.0</span>
+                        </div>
+                        <div class="espn-title"><a href="http://www.espn.com/nhl/preview?gameId=401892997" target="_blank" rel="noopener">Maple Leafs take losing streak into matchup with the Canadiens</a></div>
+                        <div class="espn-desc">Toronto Maple Leafs (12-21-6, in the Atlantic Division) vs. Montreal Canadiens (18-12-8, in the Atlantic Division)</div>
+                        <div class="post-actions" style="margin-top:0.3rem">
+                            <a class="act" href="https://www.google.com/search?q=Maple+Leafs+take+losing+streak+into+matchup+with+the+Canadiens+t+shirt&amp;tbm=isch" onclick="return openSearch(this.href, event)">👕 POD Search</a>
+                        </div>
+                    </div>
+                </div>
+                <div class="espn">
+                    <img class="espn-img" src="https://s.espncdn.com/stitcher/sports/hockey/nhl/events/401893002.png?templateId=espn.applewatch.awayhome.1" loading="lazy" onerror="this.style.display='none'">
+                    <div class="espn-body">
+                        <div class="post-top">
+                            <span class="badge badge-source">ESPN NHL</span>
+                            <span class="badge badge-cold">❄️</span>
+                            <span class="badge badge-score">POD 0.0</span>
+                        </div>
+                        <div class="espn-title"><a href="http://www.espn.com/nhl/preview?gameId=401893002" target="_blank" rel="noopener">Flames bring losing streak into home matchup against the Canucks</a></div>
+                        <div class="espn-desc">Vancouver Canucks (8-29-2, in the Pacific Division) vs. Calgary Flames (14-20-4, in the Pacific Division)</div>
+                        <div class="post-actions" style="margin-top:0.3rem">
+                            <a class="act" href="https://www.google.com/search?q=Flames+bring+losing+streak+into+home+matchup+against+the+Canucks+t+shirt&amp;tbm=isch" onclick="return openSearch(this.href, event)">👕 POD Search</a>
+                        </div>
+                    </div>
+                </div>
+                <div class="espn">
+                    <img class="espn-img" src="https://s.espncdn.com/stitcher/sports/hockey/nhl/events/401893004.png?templateId=espn.applewatch.awayhome.1" loading="lazy" onerror="this.style.display='none'">
+                    <div class="espn-body">
+                        <div class="post-top">
+                            <span class="badge badge-source">ESPN NHL</span>
+                            <span class="badge badge-cold">❄️</span>
+                            <span class="badge badge-score">POD 0.0</span>
+                        </div>
+                        <div class="espn-title"><a href="http://www.espn.com/nhl/preview?gameId=401893004" target="_blank" rel="noopener">Sharks host the Golden Knights after Sherwood's 2-goal game</a></div>
+                        <div class="espn-desc">Vegas Golden Knights (20-9-9, in the Pacific Division) vs. San Jose Sharks (19-18-3, in the Pacific Division)</div>
+                        <div class="post-actions" style="margin-top:0.3rem">
+                            <a class="act" href="https://www.google.com/search?q=Sharks+host+the+Golden+Knights+after+Sherwood%27s+2-goal+game+t+shirt&amp;tbm=isch" onclick="return openSearch(this.href, event)">👕 POD Search</a>
+                        </div>
+                    </div>
+                </div>
+                <div class="espn">
+                    <img class="espn-img" src="https://s.espncdn.com/stitcher/sports/hockey/nhl/events/401892998.png?templateId=espn.applewatch.awayhome.1" loading="lazy" onerror="this.style.display='none'">
+                    <div class="espn-body">
+                        <div class="post-top">
+                            <span class="badge badge-source">ESPN NHL</span>
+                            <span class="badge badge-cold">❄️</span>
+                            <span class="badge badge-score">POD 0.0</span>
+                        </div>
+                        <div class="espn-title"><a href="http://www.espn.com/nhl/preview?gameId=401892998" target="_blank" rel="noopener">Blue Jackets bring 4-game win streak into matchup against the Capitals</a></div>
+                        <div class="espn-desc">Columbus Blue Jackets (18-17-1, in the Metropolitan Division) vs. Washington Capitals (19-15, in the Metropolitan Divisi</div>
+                        <div class="post-actions" style="margin-top:0.3rem">
+                            <a class="act" href="https://www.google.com/search?q=Blue+Jackets+bring+4-game+win+streak+into+matchup+against+the+Capitals+t+shirt&amp;tbm=isch" onclick="return openSearch(this.href, event)">👕 POD Search</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        Data: <a href="https://reddit.com" target="_blank">Reddit</a> via Pullpush API +
+        <a href="https://espn.com" target="_blank">ESPN</a> +
+        <a href="https://trends.google.com" target="_blank">Google Trends</a>
+        — Scan lúc 06:08 — 26/12/2026
+    </footer>
+</body>
+</html>
